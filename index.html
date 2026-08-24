@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ポケスリ スキル＆げんきカウンター V18</title>
+<title>ポケスリ スキル＆げんきカウンター V19</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#68d391">
@@ -51,6 +51,8 @@
   .util-btns button.warn{background:#ed8936;color:#fff;border-color:#ed8936;}
   .util-btns button.pause{background:#48bb78;color:#fff;border-color:#48bb78;}
   .util-btns button.resume{background:#ecc94b;color:#744210;border-color:#ecc94b;}
+  .util-btns button.heal{background:#38b2ac;color:#fff;border-color:#38b2ac;}
+  .util-btns button.food{background:#ed64a6;color:#fff;border-color:#ed64a6;}
   .log-list{max-height:170px;overflow-y:auto;font-size:.78rem;color:#4a5568;padding-left:20px;margin:0;}
   .weekly-block{background:#f7fafc;border:1px solid #e2e8f0;border-radius:6px;padding:8px;margin-bottom:8px;font-size:.78rem;}
   .weekly-block h4{margin:0 0 4px;font-size:.85rem;color:#2b6cb0;}
@@ -64,6 +66,7 @@
   .badge.paused{background:#ecc94b;color:#744210;}
   details summary{cursor:pointer;font-weight:bold;font-size:.9rem;color:#4a5568;margin-bottom:6px;}
   .hint{font-size:.72rem;color:#718096;margin-top:4px;}
+  .ceiling-info{font-size:.72rem;color:#718096;margin-top:6px;text-align:center;padding:4px;background:#f7fafc;border-radius:4px;}
   .config-log{background:#fef5e7;border:1px solid #f6ad55;border-radius:6px;padding:6px;margin-top:6px;font-size:.75rem;color:#7b341e;}
   .config-log-item{padding:2px 0;border-top:1px dotted #f6ad55;display:flex;justify-content:space-between;align-items:center;gap:6px;}
   .config-log-item:first-child{border-top:none;}
@@ -78,7 +81,7 @@
 <body>
 
 <div class="container">
-  <h1>ポケスリ カウンター V18 <span id="pkm-badge" class="badge">サーナイト</span><span id="pause-badge" class="badge paused" style="display:none;">⏸ 離脱中</span></h1>
+  <h1>ポケスリ カウンター V19 <span id="pkm-badge" class="badge">サーナイト</span><span id="pause-badge" class="badge paused" style="display:none;">⏸ 離脱中</span></h1>
 
   <div class="section-title">ポケモン選択</div>
   <div class="box">
@@ -90,6 +93,7 @@
         <option value="sylveon">ニンフィア</option>
         <option value="wigglytuff">プクリン</option>
         <option value="shuckle">ツボツボ</option>
+        <option value="torterra">ドダイトス</option>
       </select>
     </div>
     <div class="row" style="font-size:.75rem;color:#718096;">
@@ -170,11 +174,14 @@
           <label>フィールド:</label>
           <label><input type="checkbox" id="camp-ticket" onchange="updateCalculations();saveConfig();">いいキャンプチケ</label>
         </div>
-        <div class="row">
+        <div class="row" style="align-items:flex-start;">
           <label>EX補正:</label>
-          <div class="chk-group">
-            <label><input type="checkbox" id="ex-fav-minus" onchange="toggleExFav('minus')">10％バフ（時間短縮）</label>
-            <label><input type="checkbox" id="ex-fav-plus" onchange="toggleExFav('plus')">15％デバフ（時間延長）</label>
+          <div class="radio-col">
+            <label><input type="radio" name="ex-field" value="none" checked onchange="updateCalculations();saveConfig();">なし</label>
+            <label><input type="radio" name="ex-field" value="normal-buff" onchange="updateCalculations();saveConfig();">通常バフ（時間-10%）</label>
+            <label><input type="radio" name="ex-field" value="normal-debuff" onchange="updateCalculations();saveConfig();">通常デバフ（時間+15%）</label>
+            <label><input type="radio" name="ex-field" value="cyan-buff" onchange="updateCalculations();saveConfig();">シアンEXバフ（-20%/スキル1.25倍）</label>
+            <label><input type="radio" name="ex-field" value="cyan-debuff" onchange="updateCalculations();saveConfig();">シアンEXデバフ（+35%/スキル1.25倍）</label>
           </div>
         </div>
         <div class="row" style="align-items:flex-start;">
@@ -189,7 +196,7 @@
           <label>ストック補正:</label>
           <label><input type="checkbox" id="stock-correction" checked onchange="saveConfig();updateSessionDashboard();">2回発動時のみロスを差し引く</label>
         </div>
-        <div class="hint">※ 元気81%以上を維持する前提で、実速度は表示×2.22倍で計算しています。<br>※ EX補正はメインきのみ対象時-10%(短縮)、対象外時+15%(延長)の公式仕様に準拠。</div>
+        <div class="hint">※ 元気81%以上を維持する前提で、実速度は表示×2.22倍で計算しています。<br>※ EX補正はメイン対象時-10%(通常)/-20%(シアン)、対象外時+15%(通常)/+35%(シアン)。</div>
       </div>
     </details>
 
@@ -248,6 +255,8 @@
 
     <div id="config-log-container"></div>
     <div id="pause-log-container"></div>
+
+    <div class="ceiling-info" id="ceiling-info">天井まで: 計測開始後に表示</div>
   </div>
 
   <div class="section-title">げんき度シミュレート</div>
@@ -263,6 +272,21 @@
         <button onclick="setManualEnergy()" style="font-size:.75rem;padding:2px 8px;">適用</button>
       </div>
     </div>
+    <div class="row" style="margin-top:8px;">
+      <label>サブ回復Lv:</label>
+      <div style="display:flex;gap:4px;">
+        <select id="sub-heal-lv">
+          <option value="1">Lv1(5)</option><option value="2">Lv2(7)</option>
+          <option value="3" selected>Lv3(9)</option><option value="4">Lv4(11)</option>
+          <option value="5">Lv5(15)</option><option value="6">Lv6(18)</option>
+        </select>
+      </div>
+    </div>
+    <div class="util-btns" style="margin-top:6px;">
+      <button class="heal" onclick="subHeal()">💚 サブ回復（オール）</button>
+      <button class="food" onclick="foodHeal()">🍳 料理回復</button>
+    </div>
+    <div class="hint">※ サブ回復・料理回復ともメイン（選択ポケモン）の性格補正を反映します。</div>
   </div>
 
   <div class="section-title">手動入力（記録忘れ用)</div>
@@ -342,9 +366,10 @@
 const POKEMON = {
   gardevoir :{name:'サーナイト',basePeriod:2400,baseProb:0.042,ceiling:60,stockCap:2},
   pawmot    :{name:'パーモット',basePeriod:2400,baseProb:0.039,ceiling:60,stockCap:2},
-  sylveon   :{name:'ニンフィア',basePeriod:2600,baseProb:0.040,ceiling:55,stockCap:2},
-  wigglytuff:{name:'プクリン',  basePeriod:2750,baseProb:0.040,ceiling:49,stockCap:2},
-  shuckle   :{name:'ツボツボ',  basePeriod:3600,baseProb:0.059,ceiling:78,stockCap:2},
+  sylveon   :{name:'ニンフィア',basePeriod:2600,baseProb:0.040,ceiling:56,stockCap:2},
+  wigglytuff:{name:'プクリン',  basePeriod:2750,baseProb:0.040,ceiling:52,stockCap:2},
+  shuckle   :{name:'ツボツボ',  basePeriod:3600,baseProb:0.059,ceiling:40,stockCap:2},
+  torterra  :{name:'ドダイトス',basePeriod:2900,baseProb:0.048,ceiling:49,stockCap:2},
 };
 const HEAL_TABLE = {1:5,2:7,3:9,4:11,5:15,6:18};
 const GAP_THRESHOLD_HOURS = 2;
@@ -405,6 +430,15 @@ function setEventBuffType(v){
   const radios = document.getElementsByName('event-buff');
   for(const r of radios){ r.checked = (r.value === v); }
 }
+function getExFieldType(){
+  const radios = document.getElementsByName('ex-field');
+  for(const r of radios){ if(r.checked) return r.value; }
+  return 'none';
+}
+function setExFieldType(v){
+  const radios = document.getElementsByName('ex-field');
+  for(const r of radios){ r.checked = (r.value === v); }
+}
 
 function captureCurrentConfig(){
   return {
@@ -415,7 +449,7 @@ function captureCurrentConfig(){
     speedM: chk('sub-speed-m'), speedS: chk('sub-speed-s'),
     otomo: parseInt(val('team-otomo')),
     camp: chk('camp-ticket'),
-    exMinus: chk('ex-fav-minus'), exPlus: chk('ex-fav-plus'),
+    exField: getExFieldType(),
     exBuffType: getEventBuffType(),
   };
 }
@@ -436,14 +470,21 @@ function calcHourlyFromConfig(cfg){
   let activePeriod = pk.basePeriod*(1+nSpeed)*(1+subSpeed)*lvlBonus;
   activePeriod *= GENKI_MULTIPLIER;
   if(cfg.camp) activePeriod /= 1.2;
-  // V18: EX補正 = 10%バフ(短縮 x0.9) / 15%デバフ(延長 x1.15)
-  if(cfg.exMinus) activePeriod *= 0.90;
+  // V19: EX補正フィールド
+  let exSkillMul = 1;
+  if(cfg.exField === 'normal-buff') activePeriod *= 0.90;
+  else if(cfg.exField === 'normal-debuff') activePeriod *= 1.15;
+  else if(cfg.exField === 'cyan-buff'){ activePeriod *= 0.80; exSkillMul = 1.25; }
+  else if(cfg.exField === 'cyan-debuff'){ activePeriod *= 1.35; exSkillMul = 1.25; }
+  // 旧データ互換
+  else if(cfg.exMinus) activePeriod *= 0.90;
   else if(cfg.exPlus) activePeriod *= 1.15;
 
   let subProb = 0;
   if(cfg.probM) subProb += 0.36;
   if(cfg.probS) subProb += 0.18;
   let finalProb = pk.baseProb*(1+subProb)*nSkill;
+  finalProb *= exSkillMul;
   let bufMul = 1;
   if(cfg.exBuffType === '1.25' || cfg.exBuff === true) bufMul = 1.25;
   else if(cfg.exBuffType === '1.5') bufMul = 1.5;
@@ -529,6 +570,7 @@ function calcStockLoss(gapHours, hourlyExpected, stockCap){
 function saveConfig(){
   const cfg = captureCurrentConfig();
   cfg.skillLv = val('skill-lv');
+  cfg.subHealLv = val('sub-heal-lv');
   cfg.stockCorr = chk('stock-correction');
   localStorage.setItem(K_CFG, JSON.stringify(cfg));
 }
@@ -540,8 +582,13 @@ function loadConfig(){
     setChk('sub-prob-m',c.probM); setChk('sub-prob-s',c.probS);
     setChk('sub-speed-m',c.speedM); setChk('sub-speed-s',c.speedS);
     setVal('team-otomo',c.otomo); setVal('skill-lv',c.skillLv);
+    if(c.subHealLv) setVal('sub-heal-lv',c.subHealLv);
     setChk('camp-ticket',c.camp);
-    setChk('ex-fav-minus',c.exMinus); setChk('ex-fav-plus',c.exPlus);
+    // V19: exField（旧exMinus/exPlus互換）
+    if(c.exField) setExFieldType(c.exField);
+    else if(c.exMinus) setExFieldType('normal-buff');
+    else if(c.exPlus) setExFieldType('normal-debuff');
+    else setExFieldType('none');
     const bufType = c.exBuffType || (c.exBuff ? '1.25' : 'none');
     setEventBuffType(bufType);
     if(c.stockCorr!==undefined) setChk('stock-correction',c.stockCorr);
@@ -566,12 +613,6 @@ function monthKey(dt){ const d=new Date(dt); return `${d.getFullYear()}-${String
 function monthJPHeader(dt){ const d=new Date(dt); return `${d.getFullYear()}年${d.getMonth()+1}月`; }
 function weekStartMonday(dt){ const d=new Date(dt); const wd=(d.getDay()+6)%7; d.setHours(0,0,0,0); d.setDate(d.getDate()-wd); return d; }
 
-function toggleExFav(t){
-  if(t==='minus' && chk('ex-fav-minus')) setChk('ex-fav-plus',false);
-  else if(t==='plus' && chk('ex-fav-plus')) setChk('ex-fav-minus',false);
-  updateCalculations(); saveConfig();
-}
-
 function onPokemonChange(silent){
   const p = POKEMON[val('pokemon')];
   document.getElementById('pk-base-period').textContent = p.basePeriod;
@@ -580,6 +621,15 @@ function onPokemonChange(silent){
   document.getElementById('pk-stock').textContent = p.stockCap;
   document.getElementById('pkm-badge').textContent = p.name;
   if(!silent){ saveConfig(); updateCalculations(); }
+}
+
+// げんき度による速度倍率（現行仕様）
+function genkiMult(g){
+  if(g >= 81) return 0.45;
+  else if(g >= 61) return 0.52;
+  else if(g >= 41) return 0.58;
+  else if(g >= 1) return 0.66;
+  else return 1.00;
 }
 
 function updateCalculations(){
@@ -602,6 +652,9 @@ function updateCalculations(){
   if(cfg.probM) subProb += 0.36;
   if(cfg.probS) subProb += 0.18;
   let finalProb = pk.baseProb*(1+subProb)*nSkill;
+  let exSkillMul = 1;
+  if(cfg.exField === 'cyan-buff' || cfg.exField === 'cyan-debuff') exSkillMul = 1.25;
+  finalProb *= exSkillMul;
   let bufMul = 1;
   if(cfg.exBuffType === '1.25') bufMul = 1.25;
   else if(cfg.exBuffType === '1.5') bufMul = 1.5;
@@ -615,6 +668,60 @@ function updateCalculations(){
   document.getElementById('hourly-exp').textContent = hourly.toFixed(5);
 
   updateSessionDashboard();
+  updateCeilingInfo();
+}
+
+// V19: 天井まであと何回・何時間（こっそり表示）
+function updateCeilingInfo(){
+  const el = document.getElementById('ceiling-info');
+  const cfg = captureCurrentConfig();
+  const pk = POKEMON[cfg.pokemon];
+
+  if(!session){
+    el.textContent = `天井: ${pk.ceiling}回（計測開始後に残り時間表示）`;
+    return;
+  }
+  // 現在までのお手伝い回数を推定（実効お手伝い時間ベース、げんき考慮）
+  const now = Date.now();
+  const activeMs = activeDurationMs(session.startTime, now);
+  // 実効お手伝い時間（表示時間ベース、げんき81%以上想定の平均）
+  const lvlBonus = 1 - (cfg.level-1)*0.002;
+  const natOpt = Array.from(document.getElementById('nature').options).find(o=>o.value===cfg.nature);
+  const nSpeed = natOpt ? parseFloat(natOpt.dataset.speed) : 0;
+  let subSpeed = 0;
+  if(cfg.speedM) subSpeed -= 0.14;
+  if(cfg.speedS) subSpeed -= 0.07;
+  subSpeed -= cfg.otomo*0.05;
+  if(subSpeed < -0.35) subSpeed = -0.35;
+  let period = pk.basePeriod*(1+nSpeed)*(1+subSpeed)*lvlBonus;
+  const curGenki = getLiveEnergy();
+  let activePeriod = period * genkiMult(curGenki);
+  if(cfg.camp) activePeriod /= 1.2;
+  if(cfg.exField==='normal-buff') activePeriod *= 0.90;
+  else if(cfg.exField==='normal-debuff') activePeriod *= 1.15;
+  else if(cfg.exField==='cyan-buff') activePeriod *= 0.80;
+  else if(cfg.exField==='cyan-debuff') activePeriod *= 1.35;
+
+  const doneTrials = Math.floor(activeMs/1000 / activePeriod);
+  // 実発動数（スキルは天井をリセットするので、最後の発動からカウント）
+  const events = (session.events||[]).filter(e=>e.type!=='miss');
+  let sinceLast;
+  if(events.length>0){
+    const lastProc = events[events.length-1].time;
+    const msSince = activeDurationMs(lastProc, now);
+    sinceLast = Math.floor(msSince/1000/activePeriod);
+  } else {
+    sinceLast = doneTrials;
+  }
+  const remaining = pk.ceiling - sinceLast;
+  if(remaining <= 0){
+    el.textContent = `⚠ 天井到達済み（次のお手伝いで発動保証）`;
+  } else {
+    const remainSec = remaining * activePeriod;
+    const h = Math.floor(remainSec/3600);
+    const m = Math.floor((remainSec%3600)/60);
+    el.textContent = `天井まで: 残り${remaining}回 / あと約${h}時間${m}分（現在の連続不発${sinceLast}回）`;
+  }
 }
 
 function startSession(){
@@ -736,14 +843,11 @@ function applyManualPauseSingle(){
   document.getElementById('manual-pause-time').value = '';
 }
 
-// V18: 離脱履歴の削除
 function deletePauseInterval(index){
   if(!session || !session.pauseIntervals) return;
   const p = session.pauseIntervals[index];
   if(!p) return;
-  const label = p.end === null
-    ? `${fmtTime(p.start)}〜離脱中`
-    : `${fmtTime(p.start)}〜${fmtTime(p.end)}`;
+  const label = p.end === null ? `${fmtTime(p.start)}〜離脱中` : `${fmtTime(p.start)}〜${fmtTime(p.end)}`;
   if(!confirm(`この離脱記録を削除しますか？\n${label}`)) return;
   session.pauseIntervals.splice(index, 1);
   saveSession();
@@ -803,11 +907,10 @@ function describeConfigDiff(prev, cur){
   if(!prev) return 'なし';
   if(prev.otomo !== cur.otomo) diffs.push(`おてボ${prev.otomo}→${cur.otomo}枚`);
   if(prev.camp !== cur.camp) diffs.push(`キャンプ${cur.camp?'ON':'OFF'}`);
-  if(prev.exMinus !== cur.exMinus) diffs.push(`10%バフ${cur.exMinus?'ON':'OFF'}`);
-  if(prev.exPlus !== cur.exPlus) diffs.push(`15%デバフ${cur.exPlus?'ON':'OFF'}`);
+  if(prev.exField !== cur.exField) diffs.push(`EX補正→${cur.exField}`);
   const prevBuf = prev.exBuffType || (prev.exBuff ? '1.25' : 'none');
   const curBuf = cur.exBuffType || (cur.exBuff ? '1.25' : 'none');
-  if(prevBuf !== curBuf) diffs.push(`バフ${prevBuf}→${curBuf}`);
+  if(prevBuf !== curBuf) diffs.push(`イベント${prevBuf}→${curBuf}`);
   if(prev.probM !== cur.probM) diffs.push(`確率M${cur.probM?'ON':'OFF'}`);
   if(prev.probS !== cur.probS) diffs.push(`確率S${cur.probS?'ON':'OFF'}`);
   if(prev.speedM !== cur.speedM) diffs.push(`スピM${cur.speedM?'ON':'OFF'}`);
@@ -833,12 +936,9 @@ function applyManualConfigChange(){
   document.getElementById('manual-cfg-row').style.display = 'none';
 }
 
-// V18: 環境変更履歴の削除（開始時のconfigは削除不可）
 function deleteConfigChange(index){
   if(!session || !session.configChanges) return;
-  if(index === 0){
-    alert('計測開始時の設定は削除できません'); return;
-  }
+  if(index === 0){ alert('計測開始時の設定は削除できません'); return; }
   const cfg = session.configChanges[index];
   if(!cfg) return;
   if(!confirm(`この環境変更記録を削除しますか？\n${fmtTime(cfg.time)} の変更`)) return;
@@ -1054,6 +1154,7 @@ function updateSessionDashboard(){
 
   renderPauseLog();
   updateEnergyDisplay();
+  updateCeilingInfo();
 }
 
 function getLiveEnergy(){
@@ -1070,12 +1171,51 @@ function setManualEnergy(){
   addLog(`げんき度を ${Math.floor(energyState.baseVal)}% に手動設定`);
   updateEnergyDisplay();
 }
+// メインの性格補正を取得
+function getMainEnergyBonus(){
+  const natOpt = document.getElementById('nature').options[document.getElementById('nature').selectedIndex];
+  return parseFloat(natOpt.dataset.energy);
+}
 function getHealAmount(){
   const lv=parseInt(val('skill-lv'));
   let heal = HEAL_TABLE[lv]||5;
-  const natOpt = document.getElementById('nature').options[document.getElementById('nature').selectedIndex];
-  heal = Math.floor(heal * parseFloat(natOpt.dataset.energy));
+  heal = Math.floor(heal * getMainEnergyBonus());
   return heal;
+}
+// V19: サブ回復（オール）
+function subHeal(){
+  const lv = parseInt(val('sub-heal-lv'));
+  let base = HEAL_TABLE[lv]||5;
+  const heal = Math.floor(base * getMainEnergyBonus());
+  const before = getLiveEnergy();
+  energyState.baseVal = Math.min(150, before + heal);
+  energyState.lastUpdate = isPaused() ? null : Date.now();
+  saveEnergy();
+  addLog(`💚 サブ回復 Lv${lv}(基本${base}) → +${heal} (げんき ${Math.floor(before)}% → ${Math.floor(getLiveEnergy())}%)`);
+  updateEnergyDisplay();
+}
+// V19: 料理回復（現在の元気度に応じて）
+function foodHealAmount(genki){
+  if(genki >= 81) return 1;
+  else if(genki >= 71) return 2;
+  else if(genki >= 61) return 3;
+  else if(genki >= 51) return 4;
+  else if(genki >= 41) return 5;
+  else if(genki >= 31) return 6;
+  else if(genki >= 21) return 7;
+  else if(genki >= 11) return 8;
+  else return 9;
+}
+function foodHeal(){
+  const before = getLiveEnergy();
+  let base = foodHealAmount(before);
+  const heal = Math.floor(base * getMainEnergyBonus());
+  const finalHeal = Math.max(1, heal);
+  energyState.baseVal = Math.min(150, before + finalHeal);
+  energyState.lastUpdate = isPaused() ? null : Date.now();
+  saveEnergy();
+  addLog(`🍳 料理回復 (基本${base}) → +${finalHeal} (げんき ${Math.floor(before)}% → ${Math.floor(getLiveEnergy())}%)`);
+  updateEnergyDisplay();
 }
 function updateEnergyDisplay(){
   const live = getLiveEnergy();
@@ -1177,7 +1317,7 @@ function renderMonthly(){
 }
 
 function buildPayload(){
-  return { version:18, exportedAt: new Date().toISOString(),
+  return { version:19, exportedAt: new Date().toISOString(),
     dailyLogs, session,
     config: JSON.parse(localStorage.getItem(K_CFG)||'{}') };
 }
