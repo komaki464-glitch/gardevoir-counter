@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pokesuri-counter-v19';
+const CACHE_NAME = 'pokesuri-counter-v20';
 const urlsToCache = [
   './',
   './index.html',
