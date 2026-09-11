@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ポケスリ スキル＆げんきカウンター V19</title>
+<title>ポケスリ スキル＆げんきカウンター V20</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#68d391">
@@ -81,7 +81,7 @@
 <body>
 
 <div class="container">
-  <h1>ポケスリ カウンター V19 <span id="pkm-badge" class="badge">サーナイト</span><span id="pause-badge" class="badge paused" style="display:none;">⏸ 離脱中</span></h1>
+  <h1>ポケスリ カウンター V20 <span id="pkm-badge" class="badge">サーナイト</span><span id="pause-badge" class="badge paused" style="display:none;">⏸ 離脱中</span></h1>
 
   <div class="section-title">ポケモン選択</div>
   <div class="box">
@@ -118,7 +118,7 @@
             <option value="てれや" data-speed="0.0" data-skill="1.0" data-energy="1.0">てれや（無補正）</option>
             <option value="きまぐれ" data-speed="0.0" data-skill="1.0" data-energy="1.0">きまぐれ（無補正）</option>
             <option value="まじめ" data-speed="0.0" data-skill="1.0" data-energy="1.0">まじめ（無補正）</option>
-            <option value="さみしがり" data-speed="-0.1" data-skill="1.0" data-energy="0.8" selected>さみしがり（スピUP・げんきDOWN）</option>
+            <option value="さみしがり" data-speed="-0.1" data-skill="1.0" data-energy="0.88" selected>さみしがり（スピUP・げんきDOWN）</option>
             <option value="いじっぱり" data-speed="-0.1" data-skill="1.0" data-energy="1.0">いじっぱり（スピUP・食材DOWN）</option>
             <option value="やんちゃ" data-speed="-0.1" data-skill="0.8" data-energy="1.0">やんちゃ（スピUP・スキルDOWN）</option>
             <option value="ゆうかん" data-speed="-0.1" data-skill="1.0" data-energy="1.0">ゆうかん（スピUP・EXPDOWN）</option>
@@ -127,15 +127,15 @@
             <option value="のうてんき" data-speed="0.0" data-skill="0.8" data-energy="1.2">のうてんき（げんきUP・スキルDOWN）</option>
             <option value="のんき" data-speed="0.0" data-skill="1.0" data-energy="1.2">のんき（げんきUP・EXPDOWN）</option>
             <option value="ひかえめ" data-speed="0.1" data-skill="1.0" data-energy="1.0">ひかえめ（食材UP・スピDOWN）</option>
-            <option value="おっとり" data-speed="0.0" data-skill="1.0" data-energy="0.8">おっとり（食材UP・げんきDOWN）</option>
+            <option value="おっとり" data-speed="0.0" data-skill="1.0" data-energy="0.88">おっとり（食材UP・げんきDOWN）</option>
             <option value="うっかりや" data-speed="0.0" data-skill="0.8" data-energy="1.0">うっかりや（食材UP・スキルDOWN）</option>
             <option value="れいせい" data-speed="0.0" data-skill="1.0" data-energy="1.0">れいせい（食材UP・EXPDOWN）</option>
             <option value="おだやか" data-speed="0.1" data-skill="1.2" data-energy="1.0">おだやか（スキルUP・スピDOWN）</option>
-            <option value="おとなしい" data-speed="0.0" data-skill="1.2" data-energy="0.8">おとなしい（スキルUP・げんきDOWN）</option>
+            <option value="おとなしい" data-speed="0.0" data-skill="1.2" data-energy="0.88">おとなしい（スキルUP・げんきDOWN）</option>
             <option value="しんちょう" data-speed="0.0" data-skill="1.2" data-energy="1.0">しんちょう（スキルUP・食材DOWN）</option>
             <option value="なまいき" data-speed="0.0" data-skill="1.2" data-energy="1.0">なまいき（スキルUP・EXPDOWN）</option>
             <option value="おくびょう" data-speed="0.1" data-skill="1.0" data-energy="1.0">おくびょう（EXPUP・スピDOWN）</option>
-            <option value="せっかち" data-speed="0.0" data-skill="1.0" data-energy="0.8">せっかち（EXPUP・げんきDOWN）</option>
+            <option value="せっかち" data-speed="0.0" data-skill="1.0" data-energy="0.88">せっかち（EXPUP・げんきDOWN）</option>
             <option value="ようき" data-speed="0.0" data-skill="1.0" data-energy="1.0">ようき（EXPUP・食材DOWN）</option>
             <option value="むじゃき" data-speed="0.0" data-skill="0.8" data-energy="1.0">むじゃき（EXPUP・スキルDOWN）</option>
           </select>
@@ -286,7 +286,7 @@
       <button class="heal" onclick="subHeal()">💚 サブ回復（オール）</button>
       <button class="food" onclick="foodHeal()">🍳 料理回復</button>
     </div>
-    <div class="hint">※ サブ回復・料理回復ともメイン（選択ポケモン）の性格補正を反映します。</div>
+    <div class="hint">※ サブ回復はメイン（選択ポケモン）の性格補正を反映。料理回復は補正対象外です。</div>
   </div>
 
   <div class="section-title">手動入力（記録忘れ用)</div>
@@ -470,7 +470,7 @@ function calcHourlyFromConfig(cfg){
   let activePeriod = pk.basePeriod*(1+nSpeed)*(1+subSpeed)*lvlBonus;
   activePeriod *= GENKI_MULTIPLIER;
   if(cfg.camp) activePeriod /= 1.2;
-  // V19: EX補正フィールド
+  // V20: EX補正フィールド
   let exSkillMul = 1;
   if(cfg.exField === 'normal-buff') activePeriod *= 0.90;
   else if(cfg.exField === 'normal-debuff') activePeriod *= 1.15;
@@ -584,7 +584,7 @@ function loadConfig(){
     setVal('team-otomo',c.otomo); setVal('skill-lv',c.skillLv);
     if(c.subHealLv) setVal('sub-heal-lv',c.subHealLv);
     setChk('camp-ticket',c.camp);
-    // V19: exField（旧exMinus/exPlus互換）
+    // V20: exField（旧exMinus/exPlus互換）
     if(c.exField) setExFieldType(c.exField);
     else if(c.exMinus) setExFieldType('normal-buff');
     else if(c.exPlus) setExFieldType('normal-debuff');
@@ -671,7 +671,7 @@ function updateCalculations(){
   updateCeilingInfo();
 }
 
-// V19: 天井まであと何回・何時間（こっそり表示）
+// V20: 天井まであと何回・何時間（こっそり表示）
 function updateCeilingInfo(){
   const el = document.getElementById('ceiling-info');
   const cfg = captureCurrentConfig();
@@ -1149,6 +1149,7 @@ function updateSessionDashboard(){
   document.getElementById('btn-two').textContent = two;
 
   const de = document.getElementById('diff-count');
+
   if(diff>=0){ de.textContent='+'+diff.toFixed(2); de.className='stat-val plus'; }
   else { de.textContent=diff.toFixed(2); de.className='stat-val minus'; }
 
@@ -1182,7 +1183,7 @@ function getHealAmount(){
   heal = Math.floor(heal * getMainEnergyBonus());
   return heal;
 }
-// V19: サブ回復（オール）
+// V20: サブ回復（オール）
 function subHeal(){
   const lv = parseInt(val('sub-heal-lv'));
   let base = HEAL_TABLE[lv]||5;
@@ -1194,7 +1195,7 @@ function subHeal(){
   addLog(`💚 サブ回復 Lv${lv}(基本${base}) → +${heal} (げんき ${Math.floor(before)}% → ${Math.floor(getLiveEnergy())}%)`);
   updateEnergyDisplay();
 }
-// V19: 料理回復（現在の元気度に応じて）
+// V20: 料理回復（現在の元気度に応じて）
 function foodHealAmount(genki){
   if(genki >= 81) return 1;
   else if(genki >= 71) return 2;
@@ -1208,13 +1209,11 @@ function foodHealAmount(genki){
 }
 function foodHeal(){
   const before = getLiveEnergy();
-  let base = foodHealAmount(before);
-  const heal = Math.floor(base * getMainEnergyBonus());
-  const finalHeal = Math.max(1, heal);
-  energyState.baseVal = Math.min(150, before + finalHeal);
+  const heal = foodHealAmount(before);
+  energyState.baseVal = Math.min(150, before + heal);
   energyState.lastUpdate = isPaused() ? null : Date.now();
   saveEnergy();
-  addLog(`🍳 料理回復 (基本${base}) → +${finalHeal} (げんき ${Math.floor(before)}% → ${Math.floor(getLiveEnergy())}%)`);
+  addLog("🍳 料理回復 +" + heal + " (げんき " + Math.floor(before) + "% → " + Math.floor(getLiveEnergy()) + "%)");
   updateEnergyDisplay();
 }
 function updateEnergyDisplay(){
@@ -1317,7 +1316,7 @@ function renderMonthly(){
 }
 
 function buildPayload(){
-  return { version:19, exportedAt: new Date().toISOString(),
+  return { version:20, exportedAt: new Date().toISOString(),
     dailyLogs, session,
     config: JSON.parse(localStorage.getItem(K_CFG)||'{}') };
 }
