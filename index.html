@@ -3,378 +3,384 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ポケスリ スキル＆げんきカウンター V20</title>
+<title>ポケスリ スキル＆げんきカウンター V21</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#68d391">
 <style>
-  :root{--primary:#68d391;--bg:#f7fafc;--card:#fff;--txt:#2d3748;--accent:#2b6cb0;}
-  *{box-sizing:border-box;}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);margin:0;padding:12px;display:flex;flex-direction:column;align-items:center;}
-  .container{width:100%;max-width:480px;background:var(--card);border-radius:16px;box-shadow:0 4px 6px rgba(0,0,0,.05);padding:16px;margin-bottom:12px;}
-  h1{font-size:1.2rem;text-align:center;margin:0 0 16px;color:#4a5568;}
-  .section-title{font-size:.95rem;font-weight:bold;color:#4a5568;margin:12px 0 8px;border-left:4px solid var(--primary);padding-left:6px;}
-  .box{background:#edf2f7;padding:12px;border-radius:8px;margin-bottom:12px;font-size:.85rem;}
-  .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;}
-  .row:last-child{margin-bottom:0;}
-  select,input[type="number"],input[type="time"],input[type="date"],input[type="file"]{padding:4px;border:1px solid #cbd5e0;border-radius:4px;background:#fff;font-size:.85rem;max-width:260px;}
-  .chk-group{display:flex;gap:12px;flex-wrap:wrap;}
-  .radio-col{display:flex;flex-direction:column;gap:4px;font-size:.8rem;}
-  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
-  .stat{background:#f7fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;text-align:center;font-size:.78rem;}
-  .stat.full{grid-column:span 2;}
-  .stat.hl{background:#ebf8ff;border-color:#bee3f8;}
-  .stat.energy{background:#fffaf0;border-color:#feebc8;}
-  .stat.loss{background:#fff5f5;border-color:#fed7d7;}
-  .stat.pause{background:#f0fff4;border-color:#9ae6b4;}
-  .stat.total{background:#faf5ff;border-color:#d6bcfa;}
-  .stat-val{font-size:1.25rem;font-weight:bold;margin-top:4px;}
-  .stat-val.plus{color:#38a169;}
-  .stat-val.minus{color:#e53e3e;}
-  .stat-val.energy{color:#dd6b20;}
-  .stat-val.loss{color:#c53030;}
-  .stat-val.pause{color:#276749;}
-  .stat-val.total{color:#805ad5;}
-  .btn-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;}
-  .btn{border:none;border-radius:10px;padding:14px 4px;font-size:.9rem;font-weight:bold;cursor:pointer;color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.12);transition:opacity .2s;}
-  .btn:active{transform:scale(.97);}
-  .btn:disabled{opacity:.35;cursor:not-allowed;box-shadow:none;}
-  .btn.miss{background:#a0aec0;}
-  .btn.one{background:var(--primary);}
-  .btn.two{background:#4299e1;}
-  .btn .count{font-size:.7rem;font-weight:normal;display:block;margin-top:4px;opacity:.9;}
-  .util-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;}
-  .util-btns button{padding:8px;border:1px solid #cbd5e0;background:#fff;border-radius:6px;font-size:.78rem;cursor:pointer;}
-  .util-btns button:disabled{opacity:.4;cursor:not-allowed;}
-  .util-btns button.danger{color:#c53030;border-color:#feb2b2;}
-  .util-btns button.primary{background:#4299e1;color:#fff;border-color:#4299e1;}
-  .util-btns button.warn{background:#ed8936;color:#fff;border-color:#ed8936;}
-  .util-btns button.pause{background:#48bb78;color:#fff;border-color:#48bb78;}
-  .util-btns button.resume{background:#ecc94b;color:#744210;border-color:#ecc94b;}
-  .util-btns button.heal{background:#38b2ac;color:#fff;border-color:#38b2ac;}
-  .util-btns button.food{background:#ed64a6;color:#fff;border-color:#ed64a6;}
-  .log-list{max-height:170px;overflow-y:auto;font-size:.78rem;color:#4a5568;padding-left:20px;margin:0;}
-  .weekly-block{background:#f7fafc;border:1px solid #e2e8f0;border-radius:6px;padding:8px;margin-bottom:8px;font-size:.78rem;}
-  .weekly-block h4{margin:0 0 4px;font-size:.85rem;color:#2b6cb0;}
-  .month-block{margin-bottom:12px;border:1px solid #cbd5e0;border-radius:8px;padding:8px;}
-  .month-block summary{cursor:pointer;font-weight:bold;font-size:.95rem;color:#2b6cb0;padding:4px 6px;}
-  .month-block[open] summary{margin-bottom:8px;}
-  textarea{width:100%;height:110px;font-family:monospace;font-size:.75rem;padding:6px;border:1px solid #cbd5e0;border-radius:6px;}
-  .status-line{border-top:1px dashed #cbd5e0;padding-top:8px;margin-top:8px;font-size:.85rem;}
-  .status-line .kv{display:flex;gap:16px;white-space:nowrap;overflow-x:auto;}
-  .badge{display:inline-block;background:var(--accent);color:#fff;padding:1px 6px;border-radius:10px;font-size:.7rem;margin-left:4px;}
-  .badge.paused{background:#ecc94b;color:#744210;}
-  details summary{cursor:pointer;font-weight:bold;font-size:.9rem;color:#4a5568;margin-bottom:6px;}
-  .hint{font-size:.72rem;color:#718096;margin-top:4px;}
-  .ceiling-info{font-size:.72rem;color:#718096;margin-top:6px;text-align:center;padding:4px;background:#f7fafc;border-radius:4px;}
-  .config-log{background:#fef5e7;border:1px solid #f6ad55;border-radius:6px;padding:6px;margin-top:6px;font-size:.75rem;color:#7b341e;}
-  .config-log-item{padding:2px 0;border-top:1px dotted #f6ad55;display:flex;justify-content:space-between;align-items:center;gap:6px;}
-  .config-log-item:first-child{border-top:none;}
-  .pause-log{background:#f0fff4;border:1px solid #48bb78;border-radius:6px;padding:6px;margin-top:6px;font-size:.75rem;color:#22543d;}
-  .pause-log-item{padding:2px 0;border-top:1px dotted #48bb78;display:flex;justify-content:space-between;align-items:center;gap:6px;}
-  .pause-log-item:first-child{border-top:none;}
-  .del-btn{background:#fed7d7;color:#c53030;border:1px solid #feb2b2;border-radius:4px;padding:2px 8px;font-size:.7rem;cursor:pointer;flex-shrink:0;}
-  .del-btn:hover{background:#feb2b2;}
-  .inline-radio{display:inline-flex;gap:8px;font-size:.75rem;}
+:root{--primary:#68d391;--bg:#f7fafc;--card:#fff;--txt:#2d3748;--accent:#2b6cb0;}
+*{box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);margin:0;padding:12px;display:flex;flex-direction:column;align-items:center;}
+.container{width:100%;max-width:480px;background:var(--card);border-radius:16px;box-shadow:0 4px 6px rgba(0,0,0,.05);padding:16px;margin-bottom:12px;}
+h1{font-size:1.2rem;text-align:center;margin:0 0 16px;color:#4a5568;}
+.section-title{font-size:.95rem;font-weight:bold;color:#4a5568;margin:12px 0 8px;border-left:4px solid var(--primary);padding-left:6px;}
+.box{background:#edf2f7;padding:12px;border-radius:8px;margin-bottom:12px;font-size:.85rem;}
+.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;}
+.row:last-child{margin-bottom:0;}
+select,input[type="number"],input[type="time"],input[type="date"],input[type="file"]{padding:4px;border:1px solid #cbd5e0;border-radius:4px;background:#fff;font-size:.85rem;max-width:260px;}
+.chk-group{display:flex;gap:12px;flex-wrap:wrap;}
+.radio-col{display:flex;flex-direction:column;gap:4px;font-size:.8rem;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.stat{background:#f7fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;text-align:center;font-size:.78rem;}
+.stat.full{grid-column:span 2;}
+.stat.hl{background:#ebf8ff;border-color:#bee3f8;}
+.stat.energy{background:#fffaf0;border-color:#feebc8;}
+.stat.loss{background:#fff5f5;border-color:#fed7d7;}
+.stat.pause{background:#f0fff4;border-color:#9ae6b4;}
+.stat.total{background:#faf5ff;border-color:#d6bcfa;}
+.stat-val{font-size:1.25rem;font-weight:bold;margin-top:4px;}
+.stat-val.plus{color:#38a169;}
+.stat-val.minus{color:#e53e3e;}
+.stat-val.energy{color:#dd6b20;}
+.stat-val.loss{color:#c53030;}
+.stat-val.pause{color:#276749;}
+.stat-val.total{color:#805ad5;}
+.btn-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;}
+.btn{border:none;border-radius:10px;padding:14px 4px;font-size:.9rem;font-weight:bold;cursor:pointer;color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.12);transition:opacity .2s;}
+.btn:active{transform:scale(.97);}
+.btn:disabled{opacity:.35;cursor:not-allowed;box-shadow:none;}
+.btn.miss{background:#a0aec0;}
+.btn.one{background:var(--primary);}
+.btn.two{background:#4299e1;}
+.btn .count{font-size:.7rem;font-weight:normal;display:block;margin-top:4px;opacity:.9;}
+.util-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;}
+.util-btns button{padding:8px;border:1px solid #cbd5e0;background:#fff;border-radius:6px;font-size:.78rem;cursor:pointer;}
+.util-btns button:disabled{opacity:.4;cursor:not-allowed;}
+.util-btns button.danger{color:#c53030;border-color:#feb2b2;}
+.util-btns button.primary{background:#4299e1;color:#fff;border-color:#4299e1;}
+.util-btns button.warn{background:#ed8936;color:#fff;border-color:#ed8936;}
+.util-btns button.pause{background:#48bb78;color:#fff;border-color:#48bb78;}
+.util-btns button.resume{background:#ecc94b;color:#744210;border-color:#ecc94b;}
+.util-btns button.heal{background:#38b2ac;color:#fff;border-color:#38b2ac;}
+.util-btns button.food{background:#ed64a6;color:#fff;border-color:#ed64a6;}
+.log-list{max-height:170px;overflow-y:auto;font-size:.78rem;color:#4a5568;padding-left:20px;margin:0;}
+.weekly-block{background:#f7fafc;border:1px solid #e2e8f0;border-radius:6px;padding:8px;margin-bottom:8px;font-size:.78rem;}
+.weekly-block h4{margin:0 0 4px;font-size:.85rem;color:#2b6cb0;}
+.month-block{margin-bottom:12px;border:1px solid #cbd5e0;border-radius:8px;padding:8px;}
+.month-block summary{cursor:pointer;font-weight:bold;font-size:.95rem;color:#2b6cb0;padding:4px 6px;}
+.month-block[open] summary{margin-bottom:8px;}
+textarea{width:100%;height:110px;font-family:monospace;font-size:.75rem;padding:6px;border:1px solid #cbd5e0;border-radius:6px;}
+.status-line{border-top:1px dashed #cbd5e0;padding-top:8px;margin-top:8px;font-size:.85rem;}
+.status-line .kv{display:flex;gap:16px;white-space:nowrap;overflow-x:auto;}
+.badge{display:inline-block;background:var(--accent);color:#fff;padding:1px 6px;border-radius:10px;font-size:.7rem;margin-left:4px;}
+.badge.paused{background:#ecc94b;color:#744210;}
+details summary{cursor:pointer;font-weight:bold;font-size:.9rem;color:#4a5568;margin-bottom:6px;}
+.hint{font-size:.72rem;color:#718096;margin-top:4px;}
+.ceiling-info{font-size:.72rem;color:#718096;margin-top:6px;text-align:center;padding:4px;background:#f7fafc;border-radius:4px;}
+.config-log{background:#fef5e7;border:1px solid #f6ad55;border-radius:6px;padding:6px;margin-top:6px;font-size:.75rem;color:#7b341e;}
+.config-log-item{padding:2px 0;border-top:1px dotted #f6ad55;display:flex;justify-content:space-between;align-items:center;gap:6px;}
+.config-log-item:first-child{border-top:none;}
+.pause-log{background:#f0fff4;border:1px solid #48bb78;border-radius:6px;padding:6px;margin-top:6px;font-size:.75rem;color:#22543d;}
+.pause-log-item{padding:2px 0;border-top:1px dotted #48bb78;display:flex;justify-content:space-between;align-items:center;gap:6px;}
+.pause-log-item:first-child{border-top:none;}
+.del-btn{background:#fed7d7;color:#c53030;border:1px solid #feb2b2;border-radius:4px;padding:2px 8px;font-size:.7rem;cursor:pointer;flex-shrink:0;}
+.del-btn:hover{background:#feb2b2;}
+.inline-radio{display:inline-flex;gap:8px;font-size:.75rem;}
 </style>
 </head>
 <body>
 
 <div class="container">
-  <h1>ポケスリ カウンター V20 <span id="pkm-badge" class="badge">サーナイト</span><span id="pause-badge" class="badge paused" style="display:none;">⏸ 離脱中</span></h1>
+<h1>ポケスリ カウンター V21 <span id="pkm-badge" class="badge">サーナイト</span><span id="pause-badge" class="badge paused" style="display:none;">⏸ 離脱中</span></h1>
 
-  <div class="section-title">ポケモン選択</div>
-  <div class="box">
-    <div class="row">
-      <label>ポケモン:</label>
-      <select id="pokemon" onchange="onPokemonChange()">
-        <option value="gardevoir" selected>サーナイト</option>
-        <option value="pawmot">パーモット</option>
-        <option value="sylveon">ニンフィア</option>
-        <option value="wigglytuff">プクリン</option>
-        <option value="shuckle">ツボツボ</option>
-        <option value="torterra">ドダイトス</option>
-      </select>
-    </div>
-    <div class="row" style="font-size:.75rem;color:#718096;">
-      <span>お手伝い時間 <span id="pk-base-period">--</span>秒 / 基本確率 <span id="pk-base-prob">--</span>% / 天井 <span id="pk-ceiling">--</span>回 / ストック上限 <span id="pk-stock">2</span>回</span>
-    </div>
-  </div>
+<div class="section-title">ポケモン選択</div>
+<div class="box">
+<div class="row">
+<label>ポケモン:</label>
+<select id="pokemon" onchange="onPokemonChange()">
+<option value="gardevoir" selected>サーナイト</option>
+<option value="pawmot">パーモット</option>
+<option value="sylveon">ニンフィア</option>
+<option value="wigglytuff">プクリン</option>
+<option value="shuckle">ツボツボ</option>
+<option value="torterra">ドダイトス</option>
+</select>
+</div>
+<div class="row" style="font-size:.75rem;color:#718096;">
+<span>お手伝い時間 <span id="pk-base-period">--</span>秒 / 基本確率 <span id="pk-base-prob">--</span>% / 天井 <span id="pk-ceiling">--</span>回 / ストック上限 <span id="pk-stock">2</span>回</span>
+</div>
+</div>
 
-  <div class="section-title">個体・環境設定</div>
-  <div class="box">
-    <details id="config-details">
-      <summary style="cursor:pointer;font-weight:bold;color:#4a5568;margin-bottom:8px;">▼ 設定を開く / 閉じる</summary>
-      <div style="margin-top:10px;">
-        <div class="row">
-          <label>現在のレベル:</label>
-          <input type="number" id="pokemon-lvl" value="70" min="1" max="100" style="width:60px;" onchange="updateCalculations();saveConfig();">
-        </div>
-        <div class="row">
-          <label>性格:</label>
-          <select id="nature" onchange="updateCalculations();saveConfig();">
-            <option value="がんばりや" data-speed="0.0" data-skill="1.0" data-energy="1.0">がんばりや（無補正）</option>
-            <option value="すなお" data-speed="0.0" data-skill="1.0" data-energy="1.0">すなお（無補正）</option>
-            <option value="てれや" data-speed="0.0" data-skill="1.0" data-energy="1.0">てれや（無補正）</option>
-            <option value="きまぐれ" data-speed="0.0" data-skill="1.0" data-energy="1.0">きまぐれ（無補正）</option>
-            <option value="まじめ" data-speed="0.0" data-skill="1.0" data-energy="1.0">まじめ（無補正）</option>
-            <option value="さみしがり" data-speed="-0.1" data-skill="1.0" data-energy="0.88" selected>さみしがり（スピUP・げんきDOWN）</option>
-            <option value="いじっぱり" data-speed="-0.1" data-skill="1.0" data-energy="1.0">いじっぱり（スピUP・食材DOWN）</option>
-            <option value="やんちゃ" data-speed="-0.1" data-skill="0.8" data-energy="1.0">やんちゃ（スピUP・スキルDOWN）</option>
-            <option value="ゆうかん" data-speed="-0.1" data-skill="1.0" data-energy="1.0">ゆうかん（スピUP・EXPDOWN）</option>
-            <option value="ずぶとい" data-speed="0.1" data-skill="1.0" data-energy="1.2">ずぶとい（げんきUP・スピDOWN）</option>
-            <option value="わんぱく" data-speed="0.0" data-skill="1.0" data-energy="1.2">わんぱく（げんきUP・食材DOWN）</option>
-            <option value="のうてんき" data-speed="0.0" data-skill="0.8" data-energy="1.2">のうてんき（げんきUP・スキルDOWN）</option>
-            <option value="のんき" data-speed="0.0" data-skill="1.0" data-energy="1.2">のんき（げんきUP・EXPDOWN）</option>
-            <option value="ひかえめ" data-speed="0.1" data-skill="1.0" data-energy="1.0">ひかえめ（食材UP・スピDOWN）</option>
-            <option value="おっとり" data-speed="0.0" data-skill="1.0" data-energy="0.88">おっとり（食材UP・げんきDOWN）</option>
-            <option value="うっかりや" data-speed="0.0" data-skill="0.8" data-energy="1.0">うっかりや（食材UP・スキルDOWN）</option>
-            <option value="れいせい" data-speed="0.0" data-skill="1.0" data-energy="1.0">れいせい（食材UP・EXPDOWN）</option>
-            <option value="おだやか" data-speed="0.1" data-skill="1.2" data-energy="1.0">おだやか（スキルUP・スピDOWN）</option>
-            <option value="おとなしい" data-speed="0.0" data-skill="1.2" data-energy="0.88">おとなしい（スキルUP・げんきDOWN）</option>
-            <option value="しんちょう" data-speed="0.0" data-skill="1.2" data-energy="1.0">しんちょう（スキルUP・食材DOWN）</option>
-            <option value="なまいき" data-speed="0.0" data-skill="1.2" data-energy="1.0">なまいき（スキルUP・EXPDOWN）</option>
-            <option value="おくびょう" data-speed="0.1" data-skill="1.0" data-energy="1.0">おくびょう（EXPUP・スピDOWN）</option>
-            <option value="せっかち" data-speed="0.0" data-skill="1.0" data-energy="0.88">せっかち（EXPUP・げんきDOWN）</option>
-            <option value="ようき" data-speed="0.0" data-skill="1.0" data-energy="1.0">ようき（EXPUP・食材DOWN）</option>
-            <option value="むじゃき" data-speed="0.0" data-skill="0.8" data-energy="1.0">むじゃき（EXPUP・スキルDOWN）</option>
-          </select>
-        </div>
-        <div class="row">
-          <label>サブスキル(確率):</label>
-          <div class="chk-group">
-            <label><input type="checkbox" id="sub-prob-m" checked onchange="updateCalculations();saveConfig();">確率M</label>
-            <label><input type="checkbox" id="sub-prob-s" checked onchange="updateCalculations();saveConfig();">確率S</label>
-          </div>
-        </div>
-        <div class="row">
-          <label>サブスキル(スピード):</label>
-          <div class="chk-group">
-            <label><input type="checkbox" id="sub-speed-m" checked onchange="updateCalculations();saveConfig();">スピM</label>
-            <label><input type="checkbox" id="sub-speed-s" onchange="updateCalculations();saveConfig();">スピS</label>
-          </div>
-        </div>
-        <div class="row">
-          <label>チームおてボ:</label>
-          <select id="team-otomo" onchange="updateCalculations();saveConfig();">
-            <option value="0" selected>なし</option><option value="1">1枚(5%)</option>
-            <option value="2">2枚(10%)</option><option value="3">3枚(15%)</option>
-            <option value="4">4枚(20%)</option><option value="5">5枚(25%)</option>
-          </select>
-        </div>
-        <div class="row">
-          <label>スキルLv(回復用):</label>
-          <select id="skill-lv" onchange="updateCalculations();saveConfig();">
-            <option value="1">Lv1(5)</option><option value="2">Lv2(7)</option>
-            <option value="3">Lv3(9)</option><option value="4">Lv4(11)</option>
-            <option value="5">Lv5(15)</option><option value="6" selected>Lv6(18)</option>
-          </select>
-        </div>
-        <div class="row">
-          <label>フィールド:</label>
-          <label><input type="checkbox" id="camp-ticket" onchange="updateCalculations();saveConfig();">いいキャンプチケ</label>
-        </div>
-        <div class="row" style="align-items:flex-start;">
-          <label>EX補正:</label>
-          <div class="radio-col">
-            <label><input type="radio" name="ex-field" value="none" checked onchange="updateCalculations();saveConfig();">なし</label>
-            <label><input type="radio" name="ex-field" value="normal-buff" onchange="updateCalculations();saveConfig();">通常バフ（時間-10%）</label>
-            <label><input type="radio" name="ex-field" value="normal-debuff" onchange="updateCalculations();saveConfig();">通常デバフ（時間+15%）</label>
-            <label><input type="radio" name="ex-field" value="cyan-buff" onchange="updateCalculations();saveConfig();">シアンEXバフ（-20%/スキル1.25倍）</label>
-            <label><input type="radio" name="ex-field" value="cyan-debuff" onchange="updateCalculations();saveConfig();">シアンEXデバフ（+35%/スキル1.25倍）</label>
-          </div>
-        </div>
-        <div class="row" style="align-items:flex-start;">
-          <label>イベントバフ:</label>
-          <div class="radio-col">
-            <label><input type="radio" name="event-buff" value="none" checked onchange="updateCalculations();saveConfig();">なし</label>
-            <label><input type="radio" name="event-buff" value="1.25" onchange="updateCalculations();saveConfig();">1.25倍（EXバフ等）</label>
-            <label><input type="radio" name="event-buff" value="1.5" onchange="updateCalculations();saveConfig();">1.5倍（スキルウィーク等）</label>
-          </div>
-        </div>
-        <div class="row">
-          <label>ストック補正:</label>
-          <label><input type="checkbox" id="stock-correction" checked onchange="saveConfig();updateSessionDashboard();">2回発動時のみロスを差し引く</label>
-        </div>
-        <div class="hint">※ 元気81%以上を維持する前提で、実速度は表示×2.22倍で計算しています。<br>※ EX補正はメイン対象時-10%(通常)/-20%(シアン)、対象外時+15%(通常)/+35%(シアン)。</div>
-      </div>
-    </details>
+<div class="section-title">個体・環境設定</div>
+<div class="box">
+<details id="config-details">
+<summary style="cursor:pointer;font-weight:bold;color:#4a5568;margin-bottom:8px;">▼ 設定を開く / 閉じる</summary>
+<div style="margin-top:10px;">
+<div class="row">
+<label>現在のレベル:</label>
+<input type="number" id="pokemon-lvl" value="70" min="1" max="100" style="width:60px;" onchange="updateCalculations();saveConfig();">
+</div>
+<div class="row">
+<label>性格:</label>
+<select id="nature" onchange="updateCalculations();saveConfig();">
+<option value="がんばりや" data-speed="0.0" data-skill="1.0" data-energy="1.0">がんばりや（無補正）</option>
+<option value="すなお" data-speed="0.0" data-skill="1.0" data-energy="1.0">すなお（無補正）</option>
+<option value="てれや" data-speed="0.0" data-skill="1.0" data-energy="1.0">てれや（無補正）</option>
+<option value="きまぐれ" data-speed="0.0" data-skill="1.0" data-energy="1.0">きまぐれ（無補正）</option>
+<option value="まじめ" data-speed="0.0" data-skill="1.0" data-energy="1.0">まじめ（無補正）</option>
+<option value="さみしがり" data-speed="-0.1" data-skill="1.0" data-energy="0.88" selected>さみしがり（スピUP・げんきDOWN）</option>
+<option value="いじっぱり" data-speed="-0.1" data-skill="1.0" data-energy="1.0">いじっぱり（スピUP・食材DOWN）</option>
+<option value="やんちゃ" data-speed="-0.1" data-skill="0.8" data-energy="1.0">やんちゃ（スピUP・スキルDOWN）</option>
+<option value="ゆうかん" data-speed="-0.1" data-skill="1.0" data-energy="1.0">ゆうかん（スピUP・EXPDOWN）</option>
+<option value="ずぶとい" data-speed="0.1" data-skill="1.0" data-energy="1.2">ずぶとい（げんきUP・スピDOWN）</option>
+<option value="わんぱく" data-speed="0.0" data-skill="1.0" data-energy="1.2">わんぱく（げんきUP・食材DOWN）</option>
+<option value="のうてんき" data-speed="0.0" data-skill="0.8" data-energy="1.2">のうてんき（げんきUP・スキルDOWN）</option>
+<option value="のんき" data-speed="0.0" data-skill="1.0" data-energy="1.2">のんき（げんきUP・EXPDOWN）</option>
+<option value="ひかえめ" data-speed="0.1" data-skill="1.0" data-energy="1.0">ひかえめ（食材UP・スピDOWN）</option>
+<option value="おっとり" data-speed="0.0" data-skill="1.0" data-energy="0.88">おっとり（食材UP・げんきDOWN）</option>
+<option value="うっかりや" data-speed="0.0" data-skill="0.8" data-energy="1.0">うっかりや（食材UP・スキルDOWN）</option>
+<option value="れいせい" data-speed="0.0" data-skill="1.0" data-energy="1.0">れいせい（食材UP・EXPDOWN）</option>
+<option value="おだやか" data-speed="0.1" data-skill="1.2" data-energy="1.0">おだやか（スキルUP・スピDOWN）</option>
+<option value="おとなしい" data-speed="0.0" data-skill="1.2" data-energy="0.88">おとなしい（スキルUP・げんきDOWN）</option>
+<option value="しんちょう" data-speed="0.0" data-skill="1.2" data-energy="1.0">しんちょう（スキルUP・食材DOWN）</option>
+<option value="なまいき" data-speed="0.0" data-skill="1.2" data-energy="1.0">なまいき（スキルUP・EXPDOWN）</option>
+<option value="おくびょう" data-speed="0.1" data-skill="1.0" data-energy="1.0">おくびょう（EXPUP・スピDOWN）</option>
+<option value="せっかち" data-speed="0.0" data-skill="1.0" data-energy="0.88">せっかち（EXPUP・げんきDOWN）</option>
+<option value="ようき" data-speed="0.0" data-skill="1.0" data-energy="1.0">ようき（EXPUP・食材DOWN）</option>
+<option value="むじゃき" data-speed="0.0" data-skill="0.8" data-energy="1.0">むじゃき（EXPUP・スキルDOWN）</option>
+</select>
+</div>
+<div class="row">
+<label>サブスキル(確率):</label>
+<div class="chk-group">
+<label><input type="checkbox" id="sub-prob-m" checked onchange="updateCalculations();saveConfig();">確率M</label>
+<label><input type="checkbox" id="sub-prob-s" checked onchange="updateCalculations();saveConfig();">確率S</label>
+</div>
+</div>
+<div class="row">
+<label>サブスキル(スピード):</label>
+<div class="chk-group">
+<label><input type="checkbox" id="sub-speed-m" checked onchange="updateCalculations();saveConfig();">スピM</label>
+<label><input type="checkbox" id="sub-speed-s" onchange="updateCalculations();saveConfig();">スピS</label>
+</div>
+</div>
+<div class="row">
+<label>チームおてボ:</label>
+<select id="team-otomo" onchange="updateCalculations();saveConfig();">
+<option value="0" selected>なし</option><option value="1">1枚(5%)</option>
+<option value="2">2枚(10%)</option><option value="3">3枚(15%)</option>
+<option value="4">4枚(20%)</option><option value="5">5枚(25%)</option>
+</select>
+</div>
+<div class="row">
+<label>スキルLv(回復用):</label>
+<select id="skill-lv" onchange="updateCalculations();saveConfig();">
+<option value="1">Lv1(5)</option><option value="2">Lv2(7)</option>
+<option value="3">Lv3(9)</option><option value="4">Lv4(11)</option>
+<option value="5">Lv5(15)</option><option value="6" selected>Lv6(18)</option>
+</select>
+</div>
+<div class="row">
+<label>フィールド:</label>
+<label><input type="checkbox" id="camp-ticket" onchange="updateCalculations();saveConfig();">いいキャンプチケ</label>
+</div>
+<div class="row" style="align-items:flex-start;">
+<label>EX補正:</label>
+<div class="radio-col">
+<label><input type="radio" name="ex-field" value="none" checked onchange="updateCalculations();saveConfig();">なし</label>
+<label><input type="radio" name="ex-field" value="normal-buff" onchange="updateCalculations();saveConfig();">通常バフ（時間-10%）</label>
+<label><input type="radio" name="ex-field" value="normal-debuff" onchange="updateCalculations();saveConfig();">通常デバフ（時間+15%）</label>
+<label><input type="radio" name="ex-field" value="cyan-buff" onchange="updateCalculations();saveConfig();">シアンEXバフ（-20%/スキル1.25倍）</label>
+<label><input type="radio" name="ex-field" value="cyan-debuff" onchange="updateCalculations();saveConfig();">シアンEXデバフ（+35%/スキル1.25倍）</label>
+</div>
+</div>
+<div class="row" style="align-items:flex-start;">
+<label>イベントバフ:</label>
+<div class="radio-col">
+<label><input type="radio" name="event-buff" value="none" checked onchange="updateCalculations();saveConfig();">なし</label>
+<label><input type="radio" name="event-buff" value="1.25" onchange="updateCalculations();saveConfig();">1.25倍（EXバフ等）</label>
+<label><input type="radio" name="event-buff" value="1.5" onchange="updateCalculations();saveConfig();">1.5倍（スキルウィーク等）</label>
+</div>
+</div>
+<div class="row">
+<label>ストック補正:</label>
+<label><input type="checkbox" id="stock-correction" checked onchange="saveConfig();updateSessionDashboard();">2回発動時のみロスを差し引く</label>
+</div>
+<div class="hint">※ 元気81%以上を維持する前提で、実速度は表示×2.22倍で計算しています。<br>※ EX補正はメイン対象時-10%(通常)/-20%(シアン)、対象外時+15%(通常)/+35%(シアン)。</div>
+</div>
+</details>
 
-    <div class="status-line">
-      <div class="kv">
-        <span>お手伝い時間: <b id="calculated-period" style="color:var(--accent);">--分--秒</b></span>
-        <span>スキル確率: <b id="calculated-prob" style="color:var(--accent);">--%</b></span>
-      </div>
-      <div style="margin-top:6px;">天井考慮スキル確率: <b id="ceiling-prob" style="color:#805ad5;">--%</b></div>
-      <div>1時間あたり期待値: <b id="hourly-exp">0.00000</b></div>
-    </div>
-  </div>
+<div class="status-line">
+<div class="kv">
+<span>お手伝い時間: <b id="calculated-period" style="color:var(--accent);">--分--秒</b></span>
+<span>スキル確率: <b id="calculated-prob" style="color:var(--accent);">--%</b></span>
+</div>
+<div style="margin-top:6px;">天井考慮スキル確率: <b id="ceiling-prob" style="color:#805ad5;">--%</b></div>
+<div>1時間あたり期待値: <b id="hourly-exp">0.00000</b></div>
+</div>
+</div>
 
-  <div class="section-title">計測セッション</div>
-  <div class="box">
-    <div class="row">
-      <span>状態: <b id="session-state">未開始</b></span>
-      <span>開始: <b id="session-start">--:--</b></span>
-    </div>
-    <div class="stat-grid" style="margin-top:8px;">
-      <div class="stat"><div>実効稼働時間</div><div class="stat-val" id="elapsed-time">0.0h</div></div>
-      <div class="stat"><div>実効期待値</div><div class="stat-val" id="expected-count">0.00</div></div>
-      <div class="stat full hl"><div>期待値との差分</div><div class="stat-val" id="diff-count">±0.00</div></div>
-      <div class="stat"><div>不発</div><div class="stat-val" id="miss-count" style="color:#718096;">0</div></div>
-      <div class="stat"><div>1回発動</div><div class="stat-val" id="one-count" style="color:#38a169;">0</div></div>
-      <div class="stat"><div>2回発動</div><div class="stat-val" id="two-count" style="color:#4299e1;">0</div></div>
-      <div class="stat total"><div>累計発動</div><div class="stat-val total" id="total-procs">0</div></div>
-      <div class="stat loss"><div>推定ロス</div><div class="stat-val loss" id="stock-loss">0.00</div></div>
-      <div class="stat pause"><div>累計離脱時間</div><div class="stat-val pause" id="pause-time">0.0h</div></div>
-    </div>
+<div class="section-title">計測セッション</div>
+<div class="box">
+<div class="row">
+<span>状態: <b id="session-state">未開始</b></span>
+<span>開始: <b id="session-start">--:--</b></span>
+</div>
+<div class="stat-grid" style="margin-top:8px;">
+<div class="stat"><div>実効稼働時間</div><div class="stat-val" id="elapsed-time">0.0h</div></div>
+<div class="stat"><div>実効期待値</div><div class="stat-val" id="expected-count">0.00</div></div>
+<div class="stat full hl"><div>期待値との差分</div><div class="stat-val" id="diff-count">±0.00</div></div>
+<div class="stat"><div>不発</div><div class="stat-val" id="miss-count" style="color:#718096;">0</div></div>
+<div class="stat"><div>1回発動</div><div class="stat-val" id="one-count" style="color:#38a169;">0</div></div>
+<div class="stat"><div>2回発動</div><div class="stat-val" id="two-count" style="color:#4299e1;">0</div></div>
+<div class="stat total"><div>累計発動</div><div class="stat-val total" id="total-procs">0</div></div>
+<div class="stat loss"><div>推定ロス</div><div class="stat-val loss" id="stock-loss">0.00</div></div>
+<div class="stat pause"><div>累計離脱時間</div><div class="stat-val pause" id="pause-time">0.0h</div></div>
+</div>
 
-    <div class="btn-row">
-      <button class="btn miss" id="btn-miss-el" onclick="recordEvent('miss')" disabled>不発<span class="count" id="btn-miss">0</span></button>
-      <button class="btn one" id="btn-one-el" onclick="recordEvent('one')" disabled>1回発動<span class="count" id="btn-one">0</span></button>
-      <button class="btn two" id="btn-two-el" onclick="recordEvent('two')" disabled>2回発動<span class="count" id="btn-two">0</span></button>
-    </div>
+<div class="btn-row">
+<button class="btn miss" id="btn-miss-el" onclick="recordEvent('miss')" disabled>不発<span class="count" id="btn-miss">0</span></button>
+<button class="btn one" id="btn-one-el" onclick="recordEvent('one')" disabled>1回発動<span class="count" id="btn-one">0</span></button>
+<button class="btn two" id="btn-two-el" onclick="recordEvent('two')" disabled>2回発動<span class="count" id="btn-two">0</span></button>
+</div>
 
-    <div class="util-btns">
-      <button onclick="startSession()">▶ 計測開始</button>
-      <button class="primary" onclick="endDay()" id="btn-endday">■ 一日の計測終了</button>
-    </div>
-    <div class="util-btns">
-      <button onclick="undoLast()" id="btn-undo">← 直前の1件を取消</button>
-      <button class="danger" onclick="resetSession()" id="btn-reset">セッション破棄</button>
-    </div>
+<div class="util-btns">
+<button onclick="startSession()">▶ 計測開始</button>
+<button class="primary" onclick="endDay()" id="btn-endday">■ 一日の計測終了</button>
+</div>
+<div class="util-btns">
+<button onclick="undoLast()" id="btn-undo">← 直前の1件を取消</button>
+<button class="danger" onclick="resetSession()" id="btn-reset">セッション破棄</button>
+</div>
 
-    <div class="util-btns" style="margin-top:6px;">
-      <button class="pause" id="btn-pause" onclick="togglePause(null)">⏸ パーティー離脱</button>
-      <button onclick="showManualPause()" id="btn-pause-manual">🕐 過去時刻で離脱/復帰</button>
-    </div>
+<div class="util-btns" style="margin-top:6px;">
+<button class="pause" id="btn-pause" onclick="togglePause(null)">⏸ パーティー離脱</button>
+<button onclick="showManualPause()" id="btn-pause-manual">🕐 過去時刻で離脱/復帰</button>
+</div>
 
-    <div class="util-btns" style="margin-top:6px;">
-      <button class="warn" onclick="snapshotConfig(null)" id="btn-cfg-change">⚙ 今の設定で環境変更を記録</button>
-      <button onclick="showManualConfigChange()" id="btn-cfg-manual">🕐 過去の時刻で記録</button>
-    </div>
+<div class="util-btns" style="margin-top:6px;">
+<button class="warn" onclick="snapshotConfig(null)" id="btn-cfg-change">⚙ 今の設定で環境変更を記録</button>
+<button onclick="showManualConfigChange()" id="btn-cfg-manual">🕐 過去の時刻で記録</button>
+</div>
 
-    <div id="config-log-container"></div>
-    <div id="pause-log-container"></div>
+<div class="util-btns" style="margin-top:6px;">
+<button class="warn" onclick="mondayMove()" id="btn-monday">🌅 月曜フィールド移動</button>
+<span class="hint">月曜4:00〜現在を離脱扱いにし、現在のEX設定を保存。天井は0に戻します。</span>
+</div>
+<div id="config-log-container"></div>
+<div id="pause-log-container"></div>
 
-    <div class="ceiling-info" id="ceiling-info">天井まで: 計測開始後に表示</div>
-  </div>
+<div class="ceiling-info" id="ceiling-info">天井まで: 計測開始後に表示</div>
+</div>
 
-  <div class="section-title">げんき度シミュレート</div>
-  <div class="box">
-    <div class="stat-grid">
-      <div class="stat energy"><div>現在のげんき</div><div class="stat-val energy" id="cur-energy">---</div></div>
-      <div class="stat energy"><div>80%を切る予測</div><div class="stat-val" id="predict80" style="font-size:1rem;margin-top:8px;">---</div></div>
-    </div>
-    <div class="row">
-      <label>げんき手動修正:</label>
-      <div style="display:flex;gap:4px;">
-        <input type="number" id="manual-energy" value="100" style="width:60px;">
-        <button onclick="setManualEnergy()" style="font-size:.75rem;padding:2px 8px;">適用</button>
-      </div>
-    </div>
-    <div class="row" style="margin-top:8px;">
-      <label>サブ回復Lv:</label>
-      <div style="display:flex;gap:4px;">
-        <select id="sub-heal-lv">
-          <option value="1">Lv1(5)</option><option value="2">Lv2(7)</option>
-          <option value="3" selected>Lv3(9)</option><option value="4">Lv4(11)</option>
-          <option value="5">Lv5(15)</option><option value="6">Lv6(18)</option>
-        </select>
-      </div>
-    </div>
-    <div class="util-btns" style="margin-top:6px;">
-      <button class="heal" onclick="subHeal()">💚 サブ回復（オール）</button>
-      <button class="food" onclick="foodHeal()">🍳 料理回復</button>
-    </div>
-    <div class="hint">※ サブ回復はメイン（選択ポケモン）の性格補正を反映。料理回復は補正対象外です。</div>
-  </div>
+<div class="section-title">げんき度シミュレート</div>
+<div class="box">
+<div class="stat-grid">
+<div class="stat energy"><div>現在のげんき</div><div class="stat-val energy" id="cur-energy">---</div></div>
+<div class="stat energy"><div>80%を切る予測</div><div class="stat-val" id="predict80" style="font-size:1rem;margin-top:8px;">---</div></div>
+</div>
+<div class="row">
+<label>げんき手動修正:</label>
+<div style="display:flex;gap:4px;">
+<input type="number" id="manual-energy" value="100" style="width:60px;">
+<button onclick="setManualEnergy()" style="font-size:.75rem;padding:2px 8px;">適用</button>
+</div>
+</div>
+<div class="row" style="margin-top:8px;">
+<label>サブ回復Lv:</label>
+<div style="display:flex;gap:4px;">
+<select id="sub-heal-lv">
+<option value="1">Lv1(5)</option><option value="2">Lv2(7)</option>
+<option value="3" selected>Lv3(9)</option><option value="4">Lv4(11)</option>
+<option value="5">Lv5(15)</option><option value="6">Lv6(18)</option>
+</select>
+</div>
+</div>
+<div class="util-btns" style="margin-top:6px;">
+<button class="heal" onclick="subHeal()">💚 サブ回復（オール）</button>
+<button class="food" onclick="foodHeal()">🍳 料理回復</button>
+</div>
+<div class="hint">※ サブ回復はメイン（選択ポケモン）の性格補正を反映。料理回復は補正対象外です。</div>
+</div>
 
-  <div class="section-title">手動入力（記録忘れ用)</div>
-  <div class="box">
-    <div class="row">
-      <label>開始時刻を過去に:</label>
-      <div style="display:flex;gap:4px;">
-        <input type="time" id="manual-start-time">
-        <button onclick="manualStart()" style="font-size:.75rem;">開始</button>
-      </div>
-    </div>
-    <div class="row">
-      <label>イベント追加:</label>
-      <div style="display:flex;gap:4px;flex-wrap:wrap;">
-        <input type="time" id="manual-evt-time">
-        <select id="manual-evt-type">
-          <option value="miss">不発</option>
-          <option value="one" selected>1回</option>
-          <option value="two">2回</option>
-        </select>
-        <button onclick="manualAddEvent()" style="font-size:.75rem;">追加</button>
-      </div>
-    </div>
-    <div class="row" id="manual-cfg-row" style="display:none;">
-      <label>環境変更を過去に:</label>
-      <div style="display:flex;gap:4px;">
-        <input type="time" id="manual-cfg-time">
-        <button onclick="applyManualConfigChange()" style="font-size:.75rem;">この設定で記録</button>
-      </div>
-    </div>
-    <div class="row" id="manual-pause-row" style="display:none;flex-wrap:wrap;">
-      <label>過去時刻で:</label>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-        <input type="time" id="manual-pause-time">
-        <span class="inline-radio">
-          <label><input type="radio" name="manual-pause-type" value="leave" checked>離脱</label>
-          <label><input type="radio" name="manual-pause-type" value="return">復帰</label>
-        </span>
-        <button onclick="applyManualPauseSingle()" style="font-size:.75rem;">追加</button>
-      </div>
-    </div>
-  </div>
+<div class="section-title">手動入力（記録忘れ用)</div>
+<div class="box">
+<div class="row">
+<label>開始時刻を過去に:</label>
+<div style="display:flex;gap:4px;">
+<input type="time" id="manual-start-time">
+<button onclick="manualStart()" style="font-size:.75rem;">開始</button>
+</div>
+</div>
+<div class="row">
+<label>イベント追加:</label>
+<div style="display:flex;gap:4px;flex-wrap:wrap;">
+<input type="time" id="manual-evt-time">
+<select id="manual-evt-type">
+<option value="miss">不発</option>
+<option value="one" selected>1回</option>
+<option value="two">2回</option>
+</select>
+<button onclick="manualAddEvent()" style="font-size:.75rem;">追加</button>
+</div>
+</div>
+<div class="row" id="manual-cfg-row" style="display:none;">
+<label>環境変更を過去に:</label>
+<div style="display:flex;gap:4px;">
+<input type="time" id="manual-cfg-time">
+<button onclick="applyManualConfigChange()" style="font-size:.75rem;">この設定で記録</button>
+</div>
+</div>
+<div class="row" id="manual-pause-row" style="display:none;flex-wrap:wrap;">
+<label>過去時刻で:</label>
+<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+<input type="time" id="manual-pause-time">
+<span class="inline-radio">
+<label><input type="radio" name="manual-pause-type" value="leave" checked>離脱</label>
+<label><input type="radio" name="manual-pause-type" value="return">復帰</label>
+</span>
+<button onclick="applyManualPauseSingle()" style="font-size:.75rem;">追加</button>
+</div>
+</div>
+</div>
 
-  <div class="section-title">本日のイベントログ</div>
-  <ul class="log-list" id="log-list"></ul>
+<div class="section-title">本日のイベントログ</div>
+<ul class="log-list" id="log-list"></ul>
 </div>
 
 <div class="container">
-  <div class="section-title">月次 → 週次ログ（過去の記録）</div>
-  <div id="monthly-container"></div>
+<div class="section-title">月次 → 週次ログ（過去の記録）</div>
+<div id="monthly-container"></div>
 
-  <details style="margin-top:12px;">
-    <summary>データ管理（バックアップ / 復元 / 別ブラウザ移行）</summary>
-    <div style="margin-top:8px;">
-      <p class="hint">💾 <b>ファイル書き出し/読み込み</b>（別ブラウザや機種変で使用）</p>
-      <div class="util-btns">
-        <button class="primary" onclick="exportFile()">📥 JSONファイルで保存</button>
-        <label style="display:block;margin:0;">
-          <input type="file" id="import-file" accept=".json" onchange="importFile(event)" style="width:100%;">
-        </label>
-      </div>
-      <p class="hint" style="margin-top:10px;">📋 <b>テキストコピペ</b>（今まで通り）</p>
-      <div class="util-btns">
-        <button onclick="exportText()">📤 テキスト書き出し</button>
-        <button onclick="document.getElementById('import-area').focus()">📥 読み込み欄へ</button>
-      </div>
-      <textarea id="import-area" placeholder="ここにバックアップテキストを貼り付け"></textarea>
-      <div class="util-btns" style="margin-top:6px;">
-        <button onclick="importText()">💾 このテキストで復元</button>
-        <button class="danger" onclick="clearAllData()">🗑 全データ削除</button>
-      </div>
-    </div>
-  </details>
+<details style="margin-top:12px;">
+<summary>データ管理（バックアップ / 復元 / 別ブラウザ移行）</summary>
+<div style="margin-top:8px;">
+<p class="hint">💾 <b>ファイル書き出し/読み込み</b>（別ブラウザや機種変で使用）</p>
+<div class="util-btns">
+<button class="primary" onclick="exportFile()">📥 JSONファイルで保存</button>
+<label style="display:block;margin:0;">
+<input type="file" id="import-file" accept=".json" onchange="importFile(event)" style="width:100%;">
+</label>
+</div>
+<p class="hint" style="margin-top:10px;">📋 <b>テキストコピペ</b>（今まで通り）</p>
+<div class="util-btns">
+<button onclick="exportText()">📤 テキスト書き出し</button>
+<button onclick="document.getElementById('import-area').focus()">📥 読み込み欄へ</button>
+</div>
+<textarea id="import-area" placeholder="ここにバックアップテキストを貼り付け"></textarea>
+<div class="util-btns" style="margin-top:6px;">
+<button onclick="importText()">💾 このテキストで復元</button>
+<button class="danger" onclick="clearAllData()">🗑 全データ削除</button>
+</div>
+</div>
+</details>
 </div>
 
 <script>
 const POKEMON = {
-  gardevoir :{name:'サーナイト',basePeriod:2400,baseProb:0.042,ceiling:60,stockCap:2},
-  pawmot    :{name:'パーモット',basePeriod:2400,baseProb:0.039,ceiling:60,stockCap:2},
-  sylveon   :{name:'ニンフィア',basePeriod:2600,baseProb:0.040,ceiling:56,stockCap:2},
-  wigglytuff:{name:'プクリン',  basePeriod:2750,baseProb:0.040,ceiling:52,stockCap:2},
-  shuckle   :{name:'ツボツボ',  basePeriod:3600,baseProb:0.059,ceiling:40,stockCap:2},
-  torterra  :{name:'ドダイトス',basePeriod:2900,baseProb:0.048,ceiling:49,stockCap:2},
+gardevoir :{name:'サーナイト',basePeriod:2400,baseProb:0.042,ceiling:60,stockCap:2},
+pawmot    :{name:'パーモット',basePeriod:2400,baseProb:0.039,ceiling:60,stockCap:2},
+sylveon   :{name:'ニンフィア',basePeriod:2600,baseProb:0.040,ceiling:56,stockCap:2},
+wigglytuff:{name:'プクリン',  basePeriod:2750,baseProb:0.040,ceiling:52,stockCap:2},
+shuckle   :{name:'ツボツボ',  basePeriod:3600,baseProb:0.059,ceiling:40,stockCap:2},
+torterra  :{name:'ドダイトス',basePeriod:2900,baseProb:0.048,ceiling:49,stockCap:2},
 };
 const HEAL_TABLE = {1:5,2:7,3:9,4:11,5:15,6:18};
 const GAP_THRESHOLD_HOURS = 2;
 const GENKI_MULTIPLIER = 0.45;
 
+const K_CEILING='skv21:ceiling';
+let ceilingState = {};
 const K_CFG='skv11:config', K_SESS='skv11:session', K_LOGS='skv11:dailyLogs', K_ENERGY='skv11:energy';
 
 let session = null;
@@ -383,216 +389,241 @@ let energyState = {baseVal:100, lastUpdate:null};
 let timerInterval = null;
 
 window.addEventListener('load', ()=>{
-  loadAll();
-  migrateSession();
-  updateCalculations();
-  renderAll();
-  startTimerLoop();
+loadAll();
+loadCeiling();
+migrateSession();
+if(session){const c=ceilingFor(session.pokemon);c.running=!isPaused();c.lastSync=Date.now();saveCeiling();}
+updateCalculations();
+renderAll();
+startTimerLoop();
 });
 
 function migrateSession(){
-  if(session && !session.pauseIntervals) session.pauseIntervals = [];
-  if(session) saveSession();
+if(session && !session.pauseIntervals) session.pauseIntervals = [];
+if(session) saveSession();
 }
 
+function loadCeiling(){
+try { ceilingState=JSON.parse(localStorage.getItem(K_CEILING)||'{}')||{}; }catch(e){ceilingState={};}
+}
+function saveCeiling(){ localStorage.setItem(K_CEILING,JSON.stringify(ceilingState)); }
+function ceilingFor(id){
+if(!ceilingState[id]) ceilingState[id]={anchor:Date.now(), elapsedMs:0, running:false, lastSync:Date.now()};
+return ceilingState[id];
+}
+function syncCeiling(now=Date.now()){
+Object.keys(ceilingState).forEach(id=>{
+const c=ceilingState[id];
+if(c.running && c.lastSync && now>c.lastSync){ c.elapsedMs+=now-c.lastSync; }
+c.lastSync=now;
+});
+saveCeiling();
+}
+function ceilingRun(id,run){
+syncCeiling();
+const c=ceilingFor(id); c.running=run; c.lastSync=Date.now(); saveCeiling();
+}
+function resetCeiling(id){
+syncCeiling(); ceilingState[id]={anchor:Date.now(),elapsedMs:0,running:!!session&&!isPaused(),lastSync:Date.now()};saveCeiling();
+}
 function isPaused(){
-  if(!session || !session.pauseIntervals) return false;
-  const last = session.pauseIntervals[session.pauseIntervals.length-1];
-  return last && last.end === null;
+if(!session || !session.pauseIntervals) return false;
+const last = session.pauseIntervals[session.pauseIntervals.length-1];
+return last && last.end === null;
 }
 function getPausedTotalMs(untilTime){
-  if(!session || !session.pauseIntervals) return 0;
-  let total = 0;
-  session.pauseIntervals.forEach(p=>{
-    const end = p.end === null ? untilTime : p.end;
-    if(end > p.start) total += (end - p.start);
-  });
-  return total;
+if(!session || !session.pauseIntervals) return 0;
+let total = 0;
+session.pauseIntervals.forEach(p=>{
+const end = p.end === null ? untilTime : p.end;
+if(end > p.start) total += (end - p.start);
+});
+return total;
 }
 function activeDurationMs(t0, t1){
-  if(t1 <= t0) return 0;
-  if(!session || !session.pauseIntervals || session.pauseIntervals.length===0) return t1-t0;
-  let paused = 0;
-  session.pauseIntervals.forEach(p=>{
-    const ps = Math.max(t0, p.start);
-    const pe = Math.min(t1, p.end === null ? t1 : p.end);
-    if(pe > ps) paused += (pe - ps);
-  });
-  return Math.max(0, (t1-t0) - paused);
+if(t1 <= t0) return 0;
+if(!session || !session.pauseIntervals || session.pauseIntervals.length===0) return t1-t0;
+let paused = 0;
+session.pauseIntervals.forEach(p=>{
+const ps = Math.max(t0, p.start);
+const pe = Math.min(t1, p.end === null ? t1 : p.end);
+if(pe > ps) paused += (pe - ps);
+});
+return Math.max(0, (t1-t0) - paused);
 }
 
 function getEventBuffType(){
-  const radios = document.getElementsByName('event-buff');
-  for(const r of radios){ if(r.checked) return r.value; }
-  return 'none';
+const radios = document.getElementsByName('event-buff');
+for(const r of radios){ if(r.checked) return r.value; }
+return 'none';
 }
 function setEventBuffType(v){
-  const radios = document.getElementsByName('event-buff');
-  for(const r of radios){ r.checked = (r.value === v); }
+const radios = document.getElementsByName('event-buff');
+for(const r of radios){ r.checked = (r.value === v); }
 }
 function getExFieldType(){
-  const radios = document.getElementsByName('ex-field');
-  for(const r of radios){ if(r.checked) return r.value; }
-  return 'none';
+const radios = document.getElementsByName('ex-field');
+for(const r of radios){ if(r.checked) return r.value; }
+return 'none';
 }
 function setExFieldType(v){
-  const radios = document.getElementsByName('ex-field');
-  for(const r of radios){ r.checked = (r.value === v); }
+const radios = document.getElementsByName('ex-field');
+for(const r of radios){ r.checked = (r.value === v); }
 }
 
 function captureCurrentConfig(){
-  return {
-    pokemon: val('pokemon'),
-    level: parseInt(val('pokemon-lvl'))||1,
-    nature: val('nature'),
-    probM: chk('sub-prob-m'), probS: chk('sub-prob-s'),
-    speedM: chk('sub-speed-m'), speedS: chk('sub-speed-s'),
-    otomo: parseInt(val('team-otomo')),
-    camp: chk('camp-ticket'),
-    exField: getExFieldType(),
-    exBuffType: getEventBuffType(),
-  };
+return {
+pokemon: val('pokemon'),
+level: parseInt(val('pokemon-lvl'))||1,
+nature: val('nature'),
+probM: chk('sub-prob-m'), probS: chk('sub-prob-s'),
+speedM: chk('sub-speed-m'), speedS: chk('sub-speed-s'),
+otomo: parseInt(val('team-otomo')),
+camp: chk('camp-ticket'),
+exField: getExFieldType(),
+exBuffType: getEventBuffType(),
+};
 }
 
 function calcHourlyFromConfig(cfg){
-  const pk = POKEMON[cfg.pokemon];
-  const lvlBonus = 1 - (cfg.level-1)*0.002;
-  const natOpt = Array.from(document.getElementById('nature').options).find(o=>o.value===cfg.nature);
-  const nSpeed = natOpt ? parseFloat(natOpt.dataset.speed) : 0;
-  const nSkill = natOpt ? parseFloat(natOpt.dataset.skill) : 1;
+const pk = POKEMON[cfg.pokemon];
+const lvlBonus = 1 - (cfg.level-1)*0.002;
+const natOpt = Array.from(document.getElementById('nature').options).find(o=>o.value===cfg.nature);
+const nSpeed = natOpt ? parseFloat(natOpt.dataset.speed) : 0;
+const nSkill = natOpt ? parseFloat(natOpt.dataset.skill) : 1;
 
-  let subSpeed = 0;
-  if(cfg.speedM) subSpeed -= 0.14;
-  if(cfg.speedS) subSpeed -= 0.07;
-  subSpeed -= cfg.otomo*0.05;
-  if(subSpeed < -0.35) subSpeed = -0.35;
+let subSpeed = 0;
+if(cfg.speedM) subSpeed -= 0.14;
+if(cfg.speedS) subSpeed -= 0.07;
+subSpeed -= cfg.otomo*0.05;
+if(subSpeed < -0.35) subSpeed = -0.35;
 
-  let activePeriod = pk.basePeriod*(1+nSpeed)*(1+subSpeed)*lvlBonus;
-  activePeriod *= GENKI_MULTIPLIER;
-  if(cfg.camp) activePeriod /= 1.2;
-  // V20: EX補正フィールド
-  let exSkillMul = 1;
-  if(cfg.exField === 'normal-buff') activePeriod *= 0.90;
-  else if(cfg.exField === 'normal-debuff') activePeriod *= 1.15;
-  else if(cfg.exField === 'cyan-buff'){ activePeriod *= 0.80; exSkillMul = 1.25; }
-  else if(cfg.exField === 'cyan-debuff'){ activePeriod *= 1.35; exSkillMul = 1.25; }
-  // 旧データ互換
-  else if(cfg.exMinus) activePeriod *= 0.90;
-  else if(cfg.exPlus) activePeriod *= 1.15;
+let activePeriod = pk.basePeriod*(1+nSpeed)*(1+subSpeed)*lvlBonus;
+activePeriod *= GENKI_MULTIPLIER;
+if(cfg.camp) activePeriod /= 1.2;
+// V20: EX補正フィールド
+let exSkillMul = 1;
+if(cfg.exField === 'normal-buff') activePeriod *= 0.90;
+else if(cfg.exField === 'normal-debuff') activePeriod *= 1.15;
+else if(cfg.exField === 'cyan-buff'){ activePeriod *= 0.80; exSkillMul = 1.25; }
+else if(cfg.exField === 'cyan-debuff'){ activePeriod *= 1.35; exSkillMul = 1.25; }
+// 旧データ互換
+else if(cfg.exMinus) activePeriod *= 0.90;
+else if(cfg.exPlus) activePeriod *= 1.15;
 
-  let subProb = 0;
-  if(cfg.probM) subProb += 0.36;
-  if(cfg.probS) subProb += 0.18;
-  let finalProb = pk.baseProb*(1+subProb)*nSkill;
-  finalProb *= exSkillMul;
-  let bufMul = 1;
-  if(cfg.exBuffType === '1.25' || cfg.exBuff === true) bufMul = 1.25;
-  else if(cfg.exBuffType === '1.5') bufMul = 1.5;
-  finalProb *= bufMul;
+let subProb = 0;
+if(cfg.probM) subProb += 0.36;
+if(cfg.probS) subProb += 0.18;
+let finalProb = pk.baseProb*(1+subProb)*nSkill;
+finalProb *= exSkillMul;
+let bufMul = 1;
+if(cfg.exBuffType === '1.25' || cfg.exBuff === true) bufMul = 1.25;
+else if(cfg.exBuffType === '1.5') bufMul = 1.5;
+finalProb *= bufMul;
 
-  const ceilProb = Math.pow(1-finalProb, pk.ceiling);
-  const effectiveProb = finalProb / (1 - ceilProb);
-  return (3600/activePeriod)*effectiveProb;
+const ceilProb = Math.pow(1-finalProb, pk.ceiling);
+const effectiveProb = finalProb / (1 - ceilProb);
+return (3600/activePeriod)*effectiveProb;
 }
 
 function calcSessionExpected(untilTime){
-  if(!session) return 0;
-  const changes = (session.configChanges && session.configChanges.length>0) ? [...session.configChanges].sort((a,b)=>a.time-b.time) : [{...captureCurrentConfig(), time: session.startTime}];
-  let total = 0;
-  for(let i=0;i<changes.length;i++){
-    const cfg = changes[i];
-    const start = cfg.time;
-    const end = (i+1<changes.length) ? Math.min(changes[i+1].time, untilTime) : untilTime;
-    if(end<=start) continue;
-    const activeMs = activeDurationMs(start, end);
-    total += (activeMs/3600000) * calcHourlyFromConfig(cfg);
-  }
-  return total;
+if(!session) return 0;
+const changes = (session.configChanges && session.configChanges.length>0) ? [...session.configChanges].sort((a,b)=>a.time-b.time) : [{...captureCurrentConfig(), time: session.startTime}];
+let total = 0;
+for(let i=0;i<changes.length;i++){
+const cfg = changes[i];
+const start = cfg.time;
+const end = (i+1<changes.length) ? Math.min(changes[i+1].time, untilTime) : untilTime;
+if(end<=start) continue;
+const activeMs = activeDurationMs(start, end);
+total += (activeMs/3600000) * calcHourlyFromConfig(cfg);
+}
+return total;
 }
 
 function calcSessionStockLossTotal(untilTime){
-  if(!session) return 0;
-  const changes = (session.configChanges && session.configChanges.length>0) ? [...session.configChanges].sort((a,b)=>a.time-b.time) : null;
-  const events = [...(session.events||[])].sort((a,b)=>a.time-b.time);
-  if(events.length===0) return 0;
+if(!session) return 0;
+const changes = (session.configChanges && session.configChanges.length>0) ? [...session.configChanges].sort((a,b)=>a.time-b.time) : null;
+const events = [...(session.events||[])].sort((a,b)=>a.time-b.time);
+if(events.length===0) return 0;
 
-  let loss = 0;
-  let prevTime = session.startTime;
+let loss = 0;
+let prevTime = session.startTime;
 
-  for(const evt of events){
-    if(evt.type === 'two'){
-      const activeMs = activeDurationMs(prevTime, evt.time);
-      const gapH = activeMs/3600000;
-      if(gapH >= GAP_THRESHOLD_HOURS){
-        let hourly;
-        if(changes){
-          let sum=0, dur=0;
-          for(let j=0;j<changes.length;j++){
-            const cs = changes[j].time;
-            const ce = (j+1<changes.length) ? changes[j+1].time : Infinity;
-            const os = Math.max(prevTime, cs);
-            const oe = Math.min(evt.time, ce);
-            if(oe>os){
-              const am = activeDurationMs(os, oe);
-              if(am>0){
-                const h = am/3600000;
-                sum += h * calcHourlyFromConfig(changes[j]);
-                dur += h;
-              }
-            }
-          }
-          hourly = dur>0 ? sum/dur : parseFloat(document.getElementById('hourly-exp').textContent);
-        } else {
-          hourly = parseFloat(document.getElementById('hourly-exp').textContent);
-        }
-        const pk = POKEMON[session.pokemon];
-        loss += calcStockLoss(gapH, hourly, pk.stockCap);
-      }
-    }
-    prevTime = evt.time;
-  }
-  return loss;
+for(const evt of events){
+if(evt.type === 'two'){
+const activeMs = activeDurationMs(prevTime, evt.time);
+const gapH = activeMs/3600000;
+if(gapH >= GAP_THRESHOLD_HOURS){
+let hourly;
+if(changes){
+let sum=0, dur=0;
+for(let j=0;j<changes.length;j++){
+const cs = changes[j].time;
+const ce = (j+1<changes.length) ? changes[j+1].time : Infinity;
+const os = Math.max(prevTime, cs);
+const oe = Math.min(evt.time, ce);
+if(oe>os){
+const am = activeDurationMs(os, oe);
+if(am>0){
+const h = am/3600000;
+sum += h * calcHourlyFromConfig(changes[j]);
+dur += h;
+}
+}
+}
+hourly = dur>0 ? sum/dur : parseFloat(document.getElementById('hourly-exp').textContent);
+} else {
+hourly = parseFloat(document.getElementById('hourly-exp').textContent);
+}
+const pk = POKEMON[session.pokemon];
+loss += calcStockLoss(gapH, hourly, pk.stockCap);
+}
+}
+prevTime = evt.time;
+}
+return loss;
 }
 
 function factorial(n){ let r=1; for(let i=2;i<=n;i++) r*=i; return r; }
 function poisson(k, lam){ return Math.pow(lam,k) * Math.exp(-lam) / factorial(k); }
 function calcStockLoss(gapHours, hourlyExpected, stockCap){
-  const lam = gapHours * hourlyExpected;
-  if(lam < 0.01) return 0;
-  let loss = 0;
-  const kMax = Math.max(30, Math.ceil(lam*4));
-  for(let k=stockCap+1; k<=kMax; k++){
-    loss += poisson(k, lam) * (k - stockCap);
-  }
-  return loss;
+const lam = gapHours * hourlyExpected;
+if(lam < 0.01) return 0;
+let loss = 0;
+const kMax = Math.max(30, Math.ceil(lam*4));
+for(let k=stockCap+1; k<=kMax; k++){
+loss += poisson(k, lam) * (k - stockCap);
+}
+return loss;
 }
 
 function saveConfig(){
-  const cfg = captureCurrentConfig();
-  cfg.skillLv = val('skill-lv');
-  cfg.subHealLv = val('sub-heal-lv');
-  cfg.stockCorr = chk('stock-correction');
-  localStorage.setItem(K_CFG, JSON.stringify(cfg));
+const cfg = captureCurrentConfig();
+cfg.skillLv = val('skill-lv');
+cfg.subHealLv = val('sub-heal-lv');
+cfg.stockCorr = chk('stock-correction');
+localStorage.setItem(K_CFG, JSON.stringify(cfg));
 }
 function loadConfig(){
-  const raw = localStorage.getItem(K_CFG); if(!raw) return;
-  try{
-    const c = JSON.parse(raw);
-    setVal('pokemon',c.pokemon); setVal('pokemon-lvl',c.level); setVal('nature',c.nature);
-    setChk('sub-prob-m',c.probM); setChk('sub-prob-s',c.probS);
-    setChk('sub-speed-m',c.speedM); setChk('sub-speed-s',c.speedS);
-    setVal('team-otomo',c.otomo); setVal('skill-lv',c.skillLv);
-    if(c.subHealLv) setVal('sub-heal-lv',c.subHealLv);
-    setChk('camp-ticket',c.camp);
-    // V20: exField（旧exMinus/exPlus互換）
-    if(c.exField) setExFieldType(c.exField);
-    else if(c.exMinus) setExFieldType('normal-buff');
-    else if(c.exPlus) setExFieldType('normal-debuff');
-    else setExFieldType('none');
-    const bufType = c.exBuffType || (c.exBuff ? '1.25' : 'none');
-    setEventBuffType(bufType);
-    if(c.stockCorr!==undefined) setChk('stock-correction',c.stockCorr);
-  }catch(e){}
+const raw = localStorage.getItem(K_CFG); if(!raw) return;
+try{
+const c = JSON.parse(raw);
+setVal('pokemon',c.pokemon); setVal('pokemon-lvl',c.level); setVal('nature',c.nature);
+setChk('sub-prob-m',c.probM); setChk('sub-prob-s',c.probS);
+setChk('sub-speed-m',c.speedM); setChk('sub-speed-s',c.speedS);
+setVal('team-otomo',c.otomo); setVal('skill-lv',c.skillLv);
+if(c.subHealLv) setVal('sub-heal-lv',c.subHealLv);
+setChk('camp-ticket',c.camp);
+// V20: exField（旧exMinus/exPlus互換）
+if(c.exField) setExFieldType(c.exField);
+else if(c.exMinus) setExFieldType('normal-buff');
+else if(c.exPlus) setExFieldType('normal-debuff');
+else setExFieldType('none');
+const bufType = c.exBuffType || (c.exBuff ? '1.25' : 'none');
+setEventBuffType(bufType);
+if(c.stockCorr!==undefined) setChk('stock-correction',c.stockCorr);
+}catch(e){}
 }
 function saveSession(){ if(session) localStorage.setItem(K_SESS, JSON.stringify(session)); else localStorage.removeItem(K_SESS); }
 function loadSession(){ const raw=localStorage.getItem(K_SESS); if(raw){ try{session=JSON.parse(raw);}catch(e){session=null;} } }
@@ -614,774 +645,777 @@ function monthJPHeader(dt){ const d=new Date(dt); return `${d.getFullYear()}年$
 function weekStartMonday(dt){ const d=new Date(dt); const wd=(d.getDay()+6)%7; d.setHours(0,0,0,0); d.setDate(d.getDate()-wd); return d; }
 
 function onPokemonChange(silent){
-  const p = POKEMON[val('pokemon')];
-  document.getElementById('pk-base-period').textContent = p.basePeriod;
-  document.getElementById('pk-base-prob').textContent = (p.baseProb*100).toFixed(1);
-  document.getElementById('pk-ceiling').textContent = p.ceiling;
-  document.getElementById('pk-stock').textContent = p.stockCap;
-  document.getElementById('pkm-badge').textContent = p.name;
-  if(!silent){ saveConfig(); updateCalculations(); }
+const p = POKEMON[val('pokemon')];
+document.getElementById('pk-base-period').textContent = p.basePeriod;
+document.getElementById('pk-base-prob').textContent = (p.baseProb*100).toFixed(1);
+document.getElementById('pk-ceiling').textContent = p.ceiling;
+document.getElementById('pk-stock').textContent = p.stockCap;
+document.getElementById('pkm-badge').textContent = p.name;
+if(!silent){ saveConfig(); updateCalculations(); }
 }
 
 // げんき度による速度倍率（現行仕様）
 function genkiMult(g){
-  if(g >= 81) return 0.45;
-  else if(g >= 61) return 0.52;
-  else if(g >= 41) return 0.58;
-  else if(g >= 1) return 0.66;
-  else return 1.00;
+if(g >= 81) return 0.45;
+else if(g >= 61) return 0.52;
+else if(g >= 41) return 0.58;
+else if(g >= 1) return 0.66;
+else return 1.00;
 }
 
 function updateCalculations(){
-  const cfg = captureCurrentConfig();
-  const pk = POKEMON[cfg.pokemon];
+const cfg = captureCurrentConfig();
+const pk = POKEMON[cfg.pokemon];
 
-  const lvlBonus = 1 - (cfg.level-1)*0.002;
-  const natOpt = document.getElementById('nature').options[document.getElementById('nature').selectedIndex];
-  const nSpeed = parseFloat(natOpt.dataset.speed);
-  const nSkill = parseFloat(natOpt.dataset.skill);
-  let subSpeed = 0;
-  if(cfg.speedM) subSpeed -= 0.14;
-  if(cfg.speedS) subSpeed -= 0.07;
-  subSpeed -= cfg.otomo*0.05;
-  if(subSpeed < -0.35) subSpeed = -0.35;
-  const gamePeriod = Math.floor(pk.basePeriod*(1+nSpeed)*(1+subSpeed)*lvlBonus);
-  document.getElementById('calculated-period').textContent = `${Math.floor(gamePeriod/60)}分${gamePeriod%60}秒`;
+const lvlBonus = 1 - (cfg.level-1)*0.002;
+const natOpt = document.getElementById('nature').options[document.getElementById('nature').selectedIndex];
+const nSpeed = parseFloat(natOpt.dataset.speed);
+const nSkill = parseFloat(natOpt.dataset.skill);
+let subSpeed = 0;
+if(cfg.speedM) subSpeed -= 0.14;
+if(cfg.speedS) subSpeed -= 0.07;
+subSpeed -= cfg.otomo*0.05;
+if(subSpeed < -0.35) subSpeed = -0.35;
+const gamePeriod = Math.floor(pk.basePeriod*(1+nSpeed)*(1+subSpeed)*lvlBonus);
+document.getElementById('calculated-period').textContent = `${Math.floor(gamePeriod/60)}分${gamePeriod%60}秒`;
 
-  let subProb = 0;
-  if(cfg.probM) subProb += 0.36;
-  if(cfg.probS) subProb += 0.18;
-  let finalProb = pk.baseProb*(1+subProb)*nSkill;
-  let exSkillMul = 1;
-  if(cfg.exField === 'cyan-buff' || cfg.exField === 'cyan-debuff') exSkillMul = 1.25;
-  finalProb *= exSkillMul;
-  let bufMul = 1;
-  if(cfg.exBuffType === '1.25') bufMul = 1.25;
-  else if(cfg.exBuffType === '1.5') bufMul = 1.5;
-  finalProb *= bufMul;
-  document.getElementById('calculated-prob').textContent = (finalProb*100).toFixed(2)+'%';
-  const ceilProb = Math.pow(1-finalProb, pk.ceiling);
-  const effectiveProb = finalProb / (1 - ceilProb);
-  document.getElementById('ceiling-prob').textContent = (effectiveProb*100).toFixed(2)+'%';
+let subProb = 0;
+if(cfg.probM) subProb += 0.36;
+if(cfg.probS) subProb += 0.18;
+let finalProb = pk.baseProb*(1+subProb)*nSkill;
+let exSkillMul = 1;
+if(cfg.exField === 'cyan-buff' || cfg.exField === 'cyan-debuff') exSkillMul = 1.25;
+finalProb *= exSkillMul;
+let bufMul = 1;
+if(cfg.exBuffType === '1.25') bufMul = 1.25;
+else if(cfg.exBuffType === '1.5') bufMul = 1.5;
+finalProb *= bufMul;
+document.getElementById('calculated-prob').textContent = (finalProb*100).toFixed(2)+'%';
+const ceilProb = Math.pow(1-finalProb, pk.ceiling);
+const effectiveProb = finalProb / (1 - ceilProb);
+document.getElementById('ceiling-prob').textContent = (effectiveProb*100).toFixed(2)+'%';
 
-  const hourly = calcHourlyFromConfig(cfg);
-  document.getElementById('hourly-exp').textContent = hourly.toFixed(5);
+const hourly = calcHourlyFromConfig(cfg);
+document.getElementById('hourly-exp').textContent = hourly.toFixed(5);
 
-  updateSessionDashboard();
-  updateCeilingInfo();
+updateSessionDashboard();
+updateCeilingInfo();
 }
 
-// V20: 天井まであと何回・何時間（こっそり表示）
-function updateCeilingInfo(){
-  const el = document.getElementById('ceiling-info');
-  const cfg = captureCurrentConfig();
-  const pk = POKEMON[cfg.pokemon];
-
-  if(!session){
-    el.textContent = `天井: ${pk.ceiling}回（計測開始後に残り時間表示）`;
-    return;
+  // V21: 個体（ポケモン種別）ごとにセッションをまたぐ推定天井
+  function updateCeilingInfo(){
+    const el=document.getElementById('ceiling-info');
+    const cfg=captureCurrentConfig(), pk=POKEMON[cfg.pokemon];
+    const c=ceilingFor(cfg.pokemon);
+    const lvlBonus=1-(cfg.level-1)*0.002;
+    const opt=Array.from(document.getElementById('nature').options).find(o=>o.value===cfg.nature);
+    const nSpeed=opt?parseFloat(opt.dataset.speed):0;
+    let subSpeed=(cfg.speedM?-.14:0)+(cfg.speedS?-.07:0)-cfg.otomo*.05;
+    subSpeed=Math.max(-.35,subSpeed);
+    let period=pk.basePeriod*(1+nSpeed)*(1+subSpeed)*lvlBonus*genkiMult(getLiveEnergy());
+    if(cfg.camp)period/=1.2;
+    if(cfg.exField==='normal-buff')period*=.9;
+    if(cfg.exField==='normal-debuff')period*=1.15;
+    if(cfg.exField==='cyan-buff')period*=.8;
+    if(cfg.exField==='cyan-debuff')period*=1.35;
+    if(!Number.isFinite(period)||period<=0)return;
+    const elapsed=Math.max(0,c.elapsedMs+(c.running?Math.max(0,Date.now()-c.lastSync):0));
+    const since=Math.floor(elapsed/1000/period), remain=Math.max(0,pk.ceiling-since);
+    const sec=remain*period;
+    el.textContent=remain===0?'⚠ 推定天井到達（次のお手伝いで発動保証）':
+      `天井まで: 残り${remain}回 / あと約${Math.floor(sec/3600)}時間${Math.floor(sec%3600/60)}分（推定連続不発${since}回・${c.running?'計測中':'停止中'}）`;
   }
-  // 現在までのお手伝い回数を推定（実効お手伝い時間ベース、げんき考慮）
-  const now = Date.now();
-  const activeMs = activeDurationMs(session.startTime, now);
-  // 実効お手伝い時間（表示時間ベース、げんき81%以上想定の平均）
-  const lvlBonus = 1 - (cfg.level-1)*0.002;
-  const natOpt = Array.from(document.getElementById('nature').options).find(o=>o.value===cfg.nature);
-  const nSpeed = natOpt ? parseFloat(natOpt.dataset.speed) : 0;
-  let subSpeed = 0;
-  if(cfg.speedM) subSpeed -= 0.14;
-  if(cfg.speedS) subSpeed -= 0.07;
-  subSpeed -= cfg.otomo*0.05;
-  if(subSpeed < -0.35) subSpeed = -0.35;
-  let period = pk.basePeriod*(1+nSpeed)*(1+subSpeed)*lvlBonus;
-  const curGenki = getLiveEnergy();
-  let activePeriod = period * genkiMult(curGenki);
-  if(cfg.camp) activePeriod /= 1.2;
-  if(cfg.exField==='normal-buff') activePeriod *= 0.90;
-  else if(cfg.exField==='normal-debuff') activePeriod *= 1.15;
-  else if(cfg.exField==='cyan-buff') activePeriod *= 0.80;
-  else if(cfg.exField==='cyan-debuff') activePeriod *= 1.35;
-
-  const doneTrials = Math.floor(activeMs/1000 / activePeriod);
-  // 実発動数（スキルは天井をリセットするので、最後の発動からカウント）
-  const events = (session.events||[]).filter(e=>e.type!=='miss');
-  let sinceLast;
-  if(events.length>0){
-    const lastProc = events[events.length-1].time;
-    const msSince = activeDurationMs(lastProc, now);
-    sinceLast = Math.floor(msSince/1000/activePeriod);
-  } else {
-    sinceLast = doneTrials;
-  }
-  const remaining = pk.ceiling - sinceLast;
-  if(remaining <= 0){
-    el.textContent = `⚠ 天井到達済み（次のお手伝いで発動保証）`;
-  } else {
-    const remainSec = remaining * activePeriod;
-    const h = Math.floor(remainSec/3600);
-    const m = Math.floor((remainSec%3600)/60);
-    el.textContent = `天井まで: 残り${remaining}回 / あと約${h}時間${m}分（現在の連続不発${sinceLast}回）`;
-  }
-}
-
 function startSession(){
-  if(session && session.events && session.events.length>0){
-    if(!confirm('現在のセッションを破棄して開始しますか？')) return;
-  }
-  const now = Date.now();
-  const cfg = captureCurrentConfig();
-  session = {
-    pokemon: cfg.pokemon,
-    startTime: now,
-    events: [],
-    configChanges: [{...cfg, time: now}],
-    pauseIntervals: [],
-    lastTapTime: now,
-  };
-  saveSession(); saveEnergy();
-  addLog(`▶ 計測開始 (${fmtTime(now)}, ${POKEMON[session.pokemon].name}) おてボ${cfg.otomo}枚 / 現在げんき ${Math.floor(getLiveEnergy())}%`);
-  updateSessionDashboard();
-  renderConfigLog();
-  renderPauseLog();
+if(session && session.events && session.events.length>0){
+if(!confirm('現在のセッションを破棄して開始しますか？')) return;
+}
+const now = Date.now();
+const cfg = captureCurrentConfig();
+session = {
+pokemon: cfg.pokemon,
+startTime: now,
+events: [],
+configChanges: [{...cfg, time: now}],
+pauseIntervals: [],
+lastTapTime: now,
+};
+ceilingRun(cfg.pokemon,true);
+saveSession(); saveEnergy();
+addLog(`▶ 計測開始 (${fmtTime(now)}, ${POKEMON[session.pokemon].name}) おてボ${cfg.otomo}枚 / 現在げんき ${Math.floor(getLiveEnergy())}%`);
+updateSessionDashboard();
+renderConfigLog();
+renderPauseLog();
 }
 
 function manualStart(){
-  const t = val('manual-start-time'); if(!t){ alert('時刻を選んでください'); return; }
-  const [h,m] = t.split(':').map(Number);
-  const d = new Date(); d.setHours(h,m,0,0);
-  if(d > new Date()) d.setDate(d.getDate()-1);
-  const cfg = captureCurrentConfig();
-  session = {
-    pokemon: cfg.pokemon,
-    startTime: d.getTime(),
-    events: [],
-    configChanges: [{...cfg, time: d.getTime()}],
-    pauseIntervals: [],
-    lastTapTime: d.getTime(),
-  };
-  saveSession(); saveEnergy();
-  addLog(`▶ 手動開始 (${fmtTime(d)}, ${POKEMON[session.pokemon].name}) おてボ${cfg.otomo}枚 / 現在げんき ${Math.floor(getLiveEnergy())}%`);
-  updateSessionDashboard();
-  renderConfigLog();
-  renderPauseLog();
+const t = val('manual-start-time'); if(!t){ alert('時刻を選んでください'); return; }
+const [h,m] = t.split(':').map(Number);
+const d = new Date(); d.setHours(h,m,0,0);
+if(d > new Date()) d.setDate(d.getDate()-1);
+const cfg = captureCurrentConfig();
+session = {
+pokemon: cfg.pokemon,
+startTime: d.getTime(),
+events: [],
+configChanges: [{...cfg, time: d.getTime()}],
+pauseIntervals: [],
+lastTapTime: d.getTime(),
+};
+ceilingRun(cfg.pokemon,true);
+saveSession(); saveEnergy();
+addLog(`▶ 手動開始 (${fmtTime(d)}, ${POKEMON[session.pokemon].name}) おてボ${cfg.otomo}枚 / 現在げんき ${Math.floor(getLiveEnergy())}%`);
+updateSessionDashboard();
+renderConfigLog();
+renderPauseLog();
 }
 
 function togglePause(atTime){
-  if(!session){ alert('先に計測を開始してください'); return; }
-  const time = atTime || Date.now();
-  if(!session.pauseIntervals) session.pauseIntervals = [];
-  if(isPaused()){
-    const last = session.pauseIntervals[session.pauseIntervals.length-1];
-    if(time <= last.start){ alert('復帰時刻は離脱時刻より後にしてください'); return; }
-    last.end = time;
-    energyState.lastUpdate = time;
-    saveSession(); saveEnergy();
-    addLog(`▶ ${fmtTime(time)} パーティー復帰（離脱${((last.end-last.start)/60000).toFixed(0)}分）`);
-  } else {
-    const curEnergy = getLiveEnergy();
-    energyState.baseVal = curEnergy;
-    energyState.lastUpdate = null;
-    session.pauseIntervals.push({ start: time, end: null });
-    saveSession(); saveEnergy();
-    addLog(`⏸ ${fmtTime(time)} パーティー離脱（げんき${Math.floor(curEnergy)}%で保持）`);
-  }
-  updateSessionDashboard();
-  renderPauseLog();
+if(!session){ alert('先に計測を開始してください'); return; }
+const time = atTime || Date.now();
+if(!session.pauseIntervals) session.pauseIntervals = [];
+if(isPaused()){
+const last = session.pauseIntervals[session.pauseIntervals.length-1];
+if(time <= last.start){ alert('復帰時刻は離脱時刻より後にしてください'); return; }
+last.end = time;
+energyState.lastUpdate = time;
+ceilingRun(session.pokemon,true);
+saveSession(); saveEnergy();
+addLog(`▶ ${fmtTime(time)} パーティー復帰（離脱${((last.end-last.start)/60000).toFixed(0)}分）`);
+} else {
+const curEnergy = getLiveEnergy();
+energyState.baseVal = curEnergy;
+energyState.lastUpdate = null;
+session.pauseIntervals.push({ start: time, end: null });
+ceilingRun(session.pokemon,false);
+saveSession(); saveEnergy();
+addLog(`⏸ ${fmtTime(time)} パーティー離脱（げんき${Math.floor(curEnergy)}%で保持）`);
+}
+updateSessionDashboard();
+renderPauseLog();
 }
 
 function showManualPause(){
-  if(!session){ alert('先に計測を開始してください'); return; }
-  document.getElementById('manual-pause-row').style.display = 'flex';
-  document.getElementById('manual-pause-time').focus();
+if(!session){ alert('先に計測を開始してください'); return; }
+document.getElementById('manual-pause-row').style.display = 'flex';
+document.getElementById('manual-pause-time').focus();
 }
 
 function applyManualPauseSingle(){
-  if(!session){ alert('先に計測を開始してください'); return; }
-  const t = val('manual-pause-time');
-  if(!t){ alert('時刻を選んでください'); return; }
-  const [h,m] = t.split(':').map(Number);
-  const d = new Date(session.startTime);
-  d.setHours(h,m,0,0);
-  if(d < new Date(session.startTime)) d.setDate(d.getDate()+1);
-  const targetTime = d.getTime();
+if(!session){ alert('先に計測を開始してください'); return; }
+const t = val('manual-pause-time');
+if(!t){ alert('時刻を選んでください'); return; }
+const [h,m] = t.split(':').map(Number);
+const d = new Date(session.startTime);
+d.setHours(h,m,0,0);
+if(d < new Date(session.startTime)) d.setDate(d.getDate()+1);
+const targetTime = d.getTime();
 
-  const radios = document.getElementsByName('manual-pause-type');
-  let type = 'leave';
-  for(const r of radios){ if(r.checked) type = r.value; }
+const radios = document.getElementsByName('manual-pause-type');
+let type = 'leave';
+for(const r of radios){ if(r.checked) type = r.value; }
 
-  if(!session.pauseIntervals) session.pauseIntervals = [];
+if(!session.pauseIntervals) session.pauseIntervals = [];
 
-  if(type === 'leave'){
-    if(isPaused()){
-      alert('⚠ 既に離脱中です。先に復帰を記録してください。'); return;
-    }
-    const last = session.pauseIntervals[session.pauseIntervals.length-1];
-    if(last && last.end && targetTime <= last.end){
-      alert('⚠ 前回の復帰時刻より後の離脱時刻を指定してください。'); return;
-    }
-    session.pauseIntervals.push({ start: targetTime, end: null });
-    saveSession();
-    addLog(`⏸ 手動離脱 ${fmtTime(targetTime)}`);
-  } else {
-    const last = session.pauseIntervals[session.pauseIntervals.length-1];
-    if(!last || last.end !== null){
-      alert('⚠ 離脱中ではありません。先に離脱を記録してください。'); return;
-    }
-    if(targetTime <= last.start){
-      alert('⚠ 復帰時刻は離脱時刻より後にしてください。'); return;
-    }
-    last.end = targetTime;
-    if(energyState.lastUpdate === null){
-      energyState.lastUpdate = targetTime;
-      saveEnergy();
-    }
-    saveSession();
-    addLog(`▶ 手動復帰 ${fmtTime(targetTime)}（離脱${((last.end-last.start)/60000).toFixed(0)}分）`);
-  }
-  updateSessionDashboard();
-  renderPauseLog();
-  document.getElementById('manual-pause-time').value = '';
+if(type === 'leave'){
+if(isPaused()){
+alert('⚠ 既に離脱中です。先に復帰を記録してください。'); return;
+}
+const last = session.pauseIntervals[session.pauseIntervals.length-1];
+if(last && last.end && targetTime <= last.end){
+alert('⚠ 前回の復帰時刻より後の離脱時刻を指定してください。'); return;
+}
+session.pauseIntervals.push({ start: targetTime, end: null });
+saveSession();
+addLog(`⏸ 手動離脱 ${fmtTime(targetTime)}`);
+} else {
+const last = session.pauseIntervals[session.pauseIntervals.length-1];
+if(!last || last.end !== null){
+alert('⚠ 離脱中ではありません。先に離脱を記録してください。'); return;
+}
+if(targetTime <= last.start){
+alert('⚠ 復帰時刻は離脱時刻より後にしてください。'); return;
+}
+last.end = targetTime;
+if(energyState.lastUpdate === null){
+energyState.lastUpdate = targetTime;
+saveEnergy();
+}
+saveSession();
+addLog(`▶ 手動復帰 ${fmtTime(targetTime)}（離脱${((last.end-last.start)/60000).toFixed(0)}分）`);
+}
+updateSessionDashboard();
+renderPauseLog();
+document.getElementById('manual-pause-time').value = '';
 }
 
 function deletePauseInterval(index){
-  if(!session || !session.pauseIntervals) return;
-  const p = session.pauseIntervals[index];
-  if(!p) return;
-  const label = p.end === null ? `${fmtTime(p.start)}〜離脱中` : `${fmtTime(p.start)}〜${fmtTime(p.end)}`;
-  if(!confirm(`この離脱記録を削除しますか？\n${label}`)) return;
-  session.pauseIntervals.splice(index, 1);
-  saveSession();
-  addLog(`🗑 離脱記録を削除: ${label}`);
-  updateSessionDashboard();
-  renderPauseLog();
+if(!session || !session.pauseIntervals) return;
+const p = session.pauseIntervals[index];
+if(!p) return;
+const label = p.end === null ? `${fmtTime(p.start)}〜離脱中` : `${fmtTime(p.start)}〜${fmtTime(p.end)}`;
+if(!confirm(`この離脱記録を削除しますか？\n${label}`)) return;
+session.pauseIntervals.splice(index, 1);
+saveSession();
+addLog(`🗑 離脱記録を削除: ${label}`);
+updateSessionDashboard();
+renderPauseLog();
 }
 
 function renderPauseLog(){
-  const c = document.getElementById('pause-log-container');
-  c.innerHTML = '';
-  if(!session || !session.pauseIntervals || session.pauseIntervals.length===0){ return; }
-  const div = document.createElement('div');
-  div.className = 'pause-log';
-  div.innerHTML = '<b>⏸ パーティー離脱履歴</b>';
-  session.pauseIntervals.forEach((p,i)=>{
-    const item = document.createElement('div');
-    item.className = 'pause-log-item';
-    let content = '';
-    if(p.end === null){
-      const dur = ((Date.now()-p.start)/60000).toFixed(0);
-      content = `${fmtTime(p.start)} 〜 <span style="color:#c53030;">現在も離脱中</span> (${dur}分)`;
-    } else {
-      const dur = ((p.end-p.start)/60000).toFixed(0);
-      content = `${fmtTime(p.start)} 〜 ${fmtTime(p.end)} (${dur}分)`;
-    }
-    item.innerHTML = `<span style="flex:1;">${content}</span>`;
-    const delBtn = document.createElement('button');
-    delBtn.className = 'del-btn';
-    delBtn.textContent = '🗑削除';
-    delBtn.onclick = ()=>deletePauseInterval(i);
-    item.appendChild(delBtn);
-    div.appendChild(item);
-  });
-  c.appendChild(div);
+const c = document.getElementById('pause-log-container');
+c.innerHTML = '';
+if(!session || !session.pauseIntervals || session.pauseIntervals.length===0){ return; }
+const div = document.createElement('div');
+div.className = 'pause-log';
+div.innerHTML = '<b>⏸ パーティー離脱履歴</b>';
+session.pauseIntervals.forEach((p,i)=>{
+const item = document.createElement('div');
+item.className = 'pause-log-item';
+let content = '';
+if(p.end === null){
+const dur = ((Date.now()-p.start)/60000).toFixed(0);
+content = `${fmtTime(p.start)} 〜 <span style="color:#c53030;">現在も離脱中</span> (${dur}分)`;
+} else {
+const dur = ((p.end-p.start)/60000).toFixed(0);
+content = `${fmtTime(p.start)} 〜 ${fmtTime(p.end)} (${dur}分)`;
+}
+item.innerHTML = `<span style="flex:1;">${content}</span>`;
+const delBtn = document.createElement('button');
+delBtn.className = 'del-btn';
+delBtn.textContent = '🗑削除';
+delBtn.onclick = ()=>deletePauseInterval(i);
+item.appendChild(delBtn);
+div.appendChild(item);
+});
+c.appendChild(div);
 }
 
-function snapshotConfig(atTime){
-  if(!session){ alert('先に計測を開始してください'); return; }
-  const time = atTime || Date.now();
-  const cfg = captureCurrentConfig();
-  if(cfg.pokemon !== session.pokemon){
-    if(!confirm(`⚠️ ポケモンが変わっています。それでも記録しますか？`)) return;
+  function mondayMove(){
+    if(!session){alert('先に計測を開始してください');return;}
+    const now=Date.now(), d=new Date(now);
+    if(d.getDay()!==1){alert('月曜日のみ使用できます');return;}
+    d.setHours(4,0,0,0);
+    const start=Math.max(session.startTime,d.getTime());
+    if(now<d.getTime()){alert('月曜4:00以降に使用してください');return;}
+    if(session.mondayMoveKey===fmtDate(now)){alert('今週の月曜移動は登録済みです');return;}
+    if(isPaused()){alert('すでに離脱中です。先に復帰してください');return;}
+    if((session.pauseIntervals||[]).some(p=>p.start<now&&(p.end===null||p.end>start))){
+      alert('指定期間に既存の離脱記録が重複しています。先に確認してください');return;
+    }
+    if(!confirm(`${fmtDate(now)} 4:00から現在までを離脱扱いにし、現在のEX補正で環境変更を保存、天井をリセットしますか？`))return;
+    if(start<now){session.pauseIntervals.push({start,end:now});}
+    session.mondayMoveKey=fmtDate(now);
+    const cfg=captureCurrentConfig();
+    session.configChanges.push({...cfg,time:now});
+    session.configChanges.sort((a,b)=>a.time-b.time);
+    // げんきは維持。離脱時間中の減少を巻き戻すには手動補正を利用。
+    resetCeiling(session.pokemon);
+    saveSession();
+    addLog(`🌅 月曜移動: ${fmtTime(start)}〜${fmtTime(now)} 離脱 / 環境変更 / 天井リセット`);
+    renderConfigLog();renderPauseLog();updateSessionDashboard();
   }
-  if(!session.configChanges) session.configChanges = [];
-  session.configChanges.push({...cfg, time});
-  session.configChanges.sort((a,b)=>a.time-b.time);
-  saveSession();
-  const prev = session.configChanges[session.configChanges.length-2];
-  addLog(`⚙ ${fmtTime(time)} 環境変更: ${describeConfigDiff(prev, cfg)}`);
-  updateSessionDashboard();
-  renderConfigLog();
+function snapshotConfig(atTime){
+if(!session){ alert('先に計測を開始してください'); return; }
+const time = atTime || Date.now();
+const cfg = captureCurrentConfig();
+if(cfg.pokemon !== session.pokemon){
+if(!confirm(`⚠️ ポケモンが変わっています。それでも記録しますか？`)) return;
+}
+if(!session.configChanges) session.configChanges = [];
+session.configChanges.push({...cfg, time});
+session.configChanges.sort((a,b)=>a.time-b.time);
+saveSession();
+const prev = session.configChanges[session.configChanges.length-2];
+addLog(`⚙ ${fmtTime(time)} 環境変更: ${describeConfigDiff(prev, cfg)}`);
+updateSessionDashboard();
+renderConfigLog();
 }
 
 function describeConfigDiff(prev, cur){
-  const diffs = [];
-  if(!prev) return 'なし';
-  if(prev.otomo !== cur.otomo) diffs.push(`おてボ${prev.otomo}→${cur.otomo}枚`);
-  if(prev.camp !== cur.camp) diffs.push(`キャンプ${cur.camp?'ON':'OFF'}`);
-  if(prev.exField !== cur.exField) diffs.push(`EX補正→${cur.exField}`);
-  const prevBuf = prev.exBuffType || (prev.exBuff ? '1.25' : 'none');
-  const curBuf = cur.exBuffType || (cur.exBuff ? '1.25' : 'none');
-  if(prevBuf !== curBuf) diffs.push(`イベント${prevBuf}→${curBuf}`);
-  if(prev.probM !== cur.probM) diffs.push(`確率M${cur.probM?'ON':'OFF'}`);
-  if(prev.probS !== cur.probS) diffs.push(`確率S${cur.probS?'ON':'OFF'}`);
-  if(prev.speedM !== cur.speedM) diffs.push(`スピM${cur.speedM?'ON':'OFF'}`);
-  if(prev.speedS !== cur.speedS) diffs.push(`スピS${cur.speedS?'ON':'OFF'}`);
-  if(prev.nature !== cur.nature) diffs.push(`性格→${cur.nature}`);
-  if(prev.level !== cur.level) diffs.push(`Lv→${cur.level}`);
-  return diffs.length>0 ? diffs.join(', ') : '変更なし';
+const diffs = [];
+if(!prev) return 'なし';
+if(prev.otomo !== cur.otomo) diffs.push(`おてボ${prev.otomo}→${cur.otomo}枚`);
+if(prev.camp !== cur.camp) diffs.push(`キャンプ${cur.camp?'ON':'OFF'}`);
+if(prev.exField !== cur.exField) diffs.push(`EX補正→${cur.exField}`);
+const prevBuf = prev.exBuffType || (prev.exBuff ? '1.25' : 'none');
+const curBuf = cur.exBuffType || (cur.exBuff ? '1.25' : 'none');
+if(prevBuf !== curBuf) diffs.push(`イベント${prevBuf}→${curBuf}`);
+if(prev.probM !== cur.probM) diffs.push(`確率M${cur.probM?'ON':'OFF'}`);
+if(prev.probS !== cur.probS) diffs.push(`確率S${cur.probS?'ON':'OFF'}`);
+if(prev.speedM !== cur.speedM) diffs.push(`スピM${cur.speedM?'ON':'OFF'}`);
+if(prev.speedS !== cur.speedS) diffs.push(`スピS${cur.speedS?'ON':'OFF'}`);
+if(prev.nature !== cur.nature) diffs.push(`性格→${cur.nature}`);
+if(prev.level !== cur.level) diffs.push(`Lv→${cur.level}`);
+return diffs.length>0 ? diffs.join(', ') : '変更なし';
 }
 
 function showManualConfigChange(){
-  if(!session){ alert('先に計測を開始してください'); return; }
-  document.getElementById('manual-cfg-row').style.display = 'flex';
-  document.getElementById('manual-cfg-time').focus();
+if(!session){ alert('先に計測を開始してください'); return; }
+document.getElementById('manual-cfg-row').style.display = 'flex';
+document.getElementById('manual-cfg-time').focus();
 }
 function applyManualConfigChange(){
-  if(!session){ alert('先に計測を開始してください'); return; }
-  const t = val('manual-cfg-time'); if(!t){ alert('時刻を選んでください'); return; }
-  const [h,m] = t.split(':').map(Number);
-  const d = new Date(session.startTime);
-  d.setHours(h,m,0,0);
-  if(d < new Date(session.startTime)) d.setDate(d.getDate()+1);
-  snapshotConfig(d.getTime());
-  document.getElementById('manual-cfg-row').style.display = 'none';
+if(!session){ alert('先に計測を開始してください'); return; }
+const t = val('manual-cfg-time'); if(!t){ alert('時刻を選んでください'); return; }
+const [h,m] = t.split(':').map(Number);
+const d = new Date(session.startTime);
+d.setHours(h,m,0,0);
+if(d < new Date(session.startTime)) d.setDate(d.getDate()+1);
+snapshotConfig(d.getTime());
+document.getElementById('manual-cfg-row').style.display = 'none';
 }
 
 function deleteConfigChange(index){
-  if(!session || !session.configChanges) return;
-  if(index === 0){ alert('計測開始時の設定は削除できません'); return; }
-  const cfg = session.configChanges[index];
-  if(!cfg) return;
-  if(!confirm(`この環境変更記録を削除しますか？\n${fmtTime(cfg.time)} の変更`)) return;
-  session.configChanges.splice(index, 1);
-  saveSession();
-  addLog(`🗑 環境変更記録を削除: ${fmtTime(cfg.time)}`);
-  updateSessionDashboard();
-  renderConfigLog();
+if(!session || !session.configChanges) return;
+if(index === 0){ alert('計測開始時の設定は削除できません'); return; }
+const cfg = session.configChanges[index];
+if(!cfg) return;
+if(!confirm(`この環境変更記録を削除しますか？\n${fmtTime(cfg.time)} の変更`)) return;
+session.configChanges.splice(index, 1);
+saveSession();
+addLog(`🗑 環境変更記録を削除: ${fmtTime(cfg.time)}`);
+updateSessionDashboard();
+renderConfigLog();
 }
 
 function renderConfigLog(){
-  const c = document.getElementById('config-log-container');
-  c.innerHTML = '';
-  if(!session || !session.configChanges || session.configChanges.length===0){ return; }
-  const div = document.createElement('div');
-  div.className = 'config-log';
-  div.innerHTML = '<b>⚙ 環境変更履歴</b>';
-  session.configChanges.forEach((cfg,i)=>{
-    const prev = i>0 ? session.configChanges[i-1] : null;
-    const label = i===0 ? '開始時' : describeConfigDiff(prev, cfg);
-    const hourly = calcHourlyFromConfig(cfg);
-    const item = document.createElement('div');
-    item.className = 'config-log-item';
-    const content = document.createElement('span');
-    content.style.flex = '1';
-    content.innerHTML = `${fmtTime(cfg.time)} ${label} <span style="color:#718096;">(期待値 ${hourly.toFixed(3)}/h)</span>`;
-    item.appendChild(content);
-    if(i > 0){
-      const delBtn = document.createElement('button');
-      delBtn.className = 'del-btn';
-      delBtn.textContent = '🗑削除';
-      delBtn.onclick = ()=>deleteConfigChange(i);
-      item.appendChild(delBtn);
-    }
-    div.appendChild(item);
-  });
-  c.appendChild(div);
+const c = document.getElementById('config-log-container');
+c.innerHTML = '';
+if(!session || !session.configChanges || session.configChanges.length===0){ return; }
+const div = document.createElement('div');
+div.className = 'config-log';
+div.innerHTML = '<b>⚙ 環境変更履歴</b>';
+session.configChanges.forEach((cfg,i)=>{
+const prev = i>0 ? session.configChanges[i-1] : null;
+const label = i===0 ? '開始時' : describeConfigDiff(prev, cfg);
+const hourly = calcHourlyFromConfig(cfg);
+const item = document.createElement('div');
+item.className = 'config-log-item';
+const content = document.createElement('span');
+content.style.flex = '1';
+content.innerHTML = `${fmtTime(cfg.time)} ${label} <span style="color:#718096;">(期待値 ${hourly.toFixed(3)}/h)</span>`;
+item.appendChild(content);
+if(i > 0){
+const delBtn = document.createElement('button');
+delBtn.className = 'del-btn';
+delBtn.textContent = '🗑削除';
+delBtn.onclick = ()=>deleteConfigChange(i);
+item.appendChild(delBtn);
+}
+div.appendChild(item);
+});
+c.appendChild(div);
 }
 
 function recordEvent(type){
-  if(!session){ alert('先に計測開始を押してください'); return; }
-  if(isPaused()){ alert('パーティー離脱中です。復帰してから記録してください'); return; }
-  const now = Date.now();
-  const before = getLiveEnergy();
-  session.events.push({ time: now, type });
-  if(type!=='miss'){
-    const heal = getHealAmount() * (type==='two'?2:1);
-    energyState.baseVal = Math.min(150, before + heal);
-    energyState.lastUpdate = now;
-  }
-  session.lastTapTime = now;
-  saveSession(); saveEnergy();
-  const lbl = type==='miss'?'不発':(type==='one'?'1回発動':'2回発動');
-  addLog(`${fmtTime(now)} ${lbl} (げんき ${Math.floor(before)}% → ${Math.floor(getLiveEnergy())}%)`);
-  updateSessionDashboard();
+if(!session){ alert('先に計測開始を押してください'); return; }
+if(isPaused()){ alert('パーティー離脱中です。復帰してから記録してください'); return; }
+const now = Date.now();
+const before = getLiveEnergy();
+session.events.push({ time: now, type });
+if(type!=='miss'){
+resetCeiling(session.pokemon);
+const heal = getHealAmount() * (type==='two'?2:1);
+energyState.baseVal = Math.min(150, before + heal);
+energyState.lastUpdate = now;
+}
+session.lastTapTime = now;
+saveSession(); saveEnergy();
+const lbl = type==='miss'?'不発':(type==='one'?'1回発動':'2回発動');
+addLog(`${fmtTime(now)} ${lbl} (げんき ${Math.floor(before)}% → ${Math.floor(getLiveEnergy())}%)`);
+updateSessionDashboard();
 }
 
 function manualAddEvent(){
-  if(!session){ alert('先に計測開始を押してください'); return; }
-  const t = val('manual-evt-time'); const ty = val('manual-evt-type');
-  if(!t){ alert('時刻を選んでください'); return; }
-  const [h,m] = t.split(':').map(Number);
-  const d = new Date(session.startTime);
-  d.setHours(h,m,0,0);
-  if(d < new Date(session.startTime)) d.setDate(d.getDate()+1);
-  session.events.push({ time: d.getTime(), type: ty });
-  session.events.sort((a,b)=>a.time-b.time);
-  saveSession();
-  const lbl = ty==='miss'?'不発':(ty==='one'?'1回発動':'2回発動');
-  addLog(`⤵ 手動追加 ${fmtTime(d)} ${lbl}`);
-  updateSessionDashboard();
+if(!session){ alert('先に計測開始を押してください'); return; }
+const t = val('manual-evt-time'); const ty = val('manual-evt-type');
+if(!t){ alert('時刻を選んでください'); return; }
+const [h,m] = t.split(':').map(Number);
+const d = new Date(session.startTime);
+d.setHours(h,m,0,0);
+if(d < new Date(session.startTime)) d.setDate(d.getDate()+1);
+session.events.push({ time: d.getTime(), type: ty });
+session.events.sort((a,b)=>a.time-b.time);
+saveSession();
+const lbl = ty==='miss'?'不発':(ty==='one'?'1回発動':'2回発動');
+addLog(`⤵ 手動追加 ${fmtTime(d)} ${lbl}`);
+updateSessionDashboard();
 }
 
 function undoLast(){
-  if(!session || !session.events.length) return;
-  const last = session.events.pop();
-  saveSession();
-  addLog(`↩ 取消: ${fmtTime(last.time)} ${last.type}`);
-  updateSessionDashboard();
+if(!session || !session.events.length) return;
+const last = session.events.pop();
+saveSession();
+addLog(`↩ 取消: ${fmtTime(last.time)} ${last.type}`);
+updateSessionDashboard();
 }
 
 function resetSession(){
-  if(!confirm('セッションを破棄します。よろしいですか？')) return;
-  session = null; saveSession();
-  document.getElementById('log-list').innerHTML='';
-  document.getElementById('config-log-container').innerHTML='';
-  document.getElementById('pause-log-container').innerHTML='';
-  updateSessionDashboard();
+if(!confirm('セッションを破棄します。よろしいですか？')) return;
+if(session)ceilingRun(session.pokemon,false);
+session = null; saveSession();
+document.getElementById('log-list').innerHTML='';
+document.getElementById('config-log-container').innerHTML='';
+document.getElementById('pause-log-container').innerHTML='';
+updateSessionDashboard();
 }
 
 function endDay(){
-  if(!session){ alert('セッションが未開始です'); return; }
-  if(isPaused()){
-    if(!confirm('離脱中のまま終了しますか？（現在時刻で自動復帰します）')) return;
-    togglePause(null);
-  }
-  const endT = Date.now();
-  const elapsedH = (endT - session.startTime)/3600000;
-  const activeMs = activeDurationMs(session.startTime, endT);
-  const activeH = activeMs/3600000;
-  const pausedH = (elapsedH - activeH);
-  const miss = session.events.filter(e=>e.type==='miss').length;
-  const one  = session.events.filter(e=>e.type==='one').length;
-  const two  = session.events.filter(e=>e.type==='two').length;
-  const procs = one + two*2;
-  const rawExpected = calcSessionExpected(endT);
-  const totalLoss = calcSessionStockLossTotal(endT);
-  const expected = chk('stock-correction') ? Math.max(0, rawExpected - totalLoss) : rawExpected;
-  const diff = procs - expected;
+if(!session){ alert('セッションが未開始です'); return; }
+if(isPaused()){
+if(!confirm('離脱中のまま終了しますか？（現在時刻で自動復帰します）')) return;
+togglePause(null);
+}
+const endT = Date.now();
+const elapsedH = (endT - session.startTime)/3600000;
+const activeMs = activeDurationMs(session.startTime, endT);
+const activeH = activeMs/3600000;
+const pausedH = (elapsedH - activeH);
+const miss = session.events.filter(e=>e.type==='miss').length;
+const one  = session.events.filter(e=>e.type==='one').length;
+const two  = session.events.filter(e=>e.type==='two').length;
+const procs = one + two*2;
+const rawExpected = calcSessionExpected(endT);
+const totalLoss = calcSessionStockLossTotal(endT);
+const expected = chk('stock-correction') ? Math.max(0, rawExpected - totalLoss) : rawExpected;
+const diff = procs - expected;
 
-  const entry = {
-    date: fmtDate(session.startTime),
-    pokemon: POKEMON[session.pokemon].name,
-    startTime: session.startTime,
-    endTime: endT,
-    elapsedH: Number(elapsedH.toFixed(2)),
-    activeH: Number(activeH.toFixed(2)),
-    pausedH: Number(pausedH.toFixed(2)),
-    miss, one, two, procs,
-    rawExpected: Number(rawExpected.toFixed(2)),
-    stockLoss: Number(totalLoss.toFixed(2)),
-    expected: Number(expected.toFixed(2)),
-    diff: Number(diff.toFixed(2)),
-    configChanges: session.configChanges,
-    pauseIntervals: session.pauseIntervals,
-  };
-  dailyLogs.push(entry);
-  saveLogs();
-  session = null; saveSession();
+const entry = {
+date: fmtDate(session.startTime),
+pokemon: POKEMON[session.pokemon].name,
+startTime: session.startTime,
+endTime: endT,
+elapsedH: Number(elapsedH.toFixed(2)),
+activeH: Number(activeH.toFixed(2)),
+pausedH: Number(pausedH.toFixed(2)),
+miss, one, two, procs,
+rawExpected: Number(rawExpected.toFixed(2)),
+stockLoss: Number(totalLoss.toFixed(2)),
+expected: Number(expected.toFixed(2)),
+diff: Number(diff.toFixed(2)),
+configChanges: session.configChanges,
+pauseIntervals: session.pauseIntervals,
+};
+dailyLogs.push(entry);
+saveLogs();
+ceilingRun(session.pokemon,false);
+session = null; saveSession();
 
-  alert(`📊 ${entry.date} のサマリー\n`+
-    `ポケモン: ${entry.pokemon}\n`+
-    `全経過: ${entry.elapsedH}時間 (稼働${entry.activeH}h / 離脱${entry.pausedH}h)\n`+
-    `不発: ${miss} / 1回: ${one} / 2回: ${two}\n`+
-    `累計発動: ${procs}\n`+
-    `理論期待値: ${entry.rawExpected}\n`+
-    `推定ストックロス: -${entry.stockLoss}\n`+
-    `実効期待値: ${entry.expected}\n`+
-    `${diff>=0?'⬆ 上振れ +':'⬇ 下振れ '}${entry.diff}`);
+alert(`📊 ${entry.date} のサマリー\n`+
+`ポケモン: ${entry.pokemon}\n`+
+`全経過: ${entry.elapsedH}時間 (稼働${entry.activeH}h / 離脱${entry.pausedH}h)\n`+
+`不発: ${miss} / 1回: ${one} / 2回: ${two}\n`+
+`累計発動: ${procs}\n`+
+`理論期待値: ${entry.rawExpected}\n`+
+`推定ストックロス: -${entry.stockLoss}\n`+
+`実効期待値: ${entry.expected}\n`+
+`${diff>=0?'⬆ 上振れ +':'⬇ 下振れ '}${entry.diff}`);
 
-  document.getElementById('log-list').innerHTML='';
-  document.getElementById('config-log-container').innerHTML='';
-  document.getElementById('pause-log-container').innerHTML='';
-  updateSessionDashboard();
-  renderMonthly();
+document.getElementById('log-list').innerHTML='';
+document.getElementById('config-log-container').innerHTML='';
+document.getElementById('pause-log-container').innerHTML='';
+updateSessionDashboard();
+renderMonthly();
 }
 
 function updateSessionDashboard(){
-  const ss = document.getElementById('session-state');
-  const st = document.getElementById('session-start');
-  const pauseBadge = document.getElementById('pause-badge');
-  const btnPause = document.getElementById('btn-pause');
-  const missEl = document.getElementById('btn-miss-el');
-  const oneEl = document.getElementById('btn-one-el');
-  const twoEl = document.getElementById('btn-two-el');
+const ss = document.getElementById('session-state');
+const st = document.getElementById('session-start');
+const pauseBadge = document.getElementById('pause-badge');
+const btnPause = document.getElementById('btn-pause');
+const missEl = document.getElementById('btn-miss-el');
+const oneEl = document.getElementById('btn-one-el');
+const twoEl = document.getElementById('btn-two-el');
 
-  if(!session){
-    ss.textContent='未開始'; st.textContent='--:--';
-    document.getElementById('elapsed-time').textContent='0.0h';
-    document.getElementById('expected-count').textContent='0.00';
-    document.getElementById('diff-count').textContent='±0.00';
-    document.getElementById('diff-count').className='stat-val';
-    document.getElementById('stock-loss').textContent='0.00';
-    document.getElementById('pause-time').textContent='0.0h';
-    ['miss-count','one-count','two-count','total-procs','btn-miss','btn-one','btn-two'].forEach(id=>document.getElementById(id).textContent='0');
-    pauseBadge.style.display='none';
-    missEl.disabled = true; oneEl.disabled = true; twoEl.disabled = true;
-    btnPause.disabled = true;
-    btnPause.textContent = '⏸ パーティー離脱';
-    btnPause.className = 'pause';
-    updateEnergyDisplay(); return;
-  }
+if(!session){
+ss.textContent='未開始'; st.textContent='--:--';
+document.getElementById('elapsed-time').textContent='0.0h';
+document.getElementById('expected-count').textContent='0.00';
+document.getElementById('diff-count').textContent='±0.00';
+document.getElementById('diff-count').className='stat-val';
+document.getElementById('stock-loss').textContent='0.00';
+document.getElementById('pause-time').textContent='0.0h';
+['miss-count','one-count','two-count','total-procs','btn-miss','btn-one','btn-two'].forEach(id=>document.getElementById(id).textContent='0');
+pauseBadge.style.display='none';
+missEl.disabled = true; oneEl.disabled = true; twoEl.disabled = true;
+btnPause.disabled = true;
+btnPause.textContent = '⏸ パーティー離脱';
+btnPause.className = 'pause';
+updateEnergyDisplay(); updateCeilingInfo(); return;
+}
 
-  const paused = isPaused();
-  ss.textContent = paused ? '⏸ 離脱中' : '計測中';
-  st.textContent = fmtTime(session.startTime);
-  pauseBadge.style.display = paused ? 'inline-block' : 'none';
-  btnPause.disabled = false;
-  btnPause.textContent = paused ? '▶ パーティー復帰' : '⏸ パーティー離脱';
-  btnPause.className = paused ? 'resume' : 'pause';
-  missEl.disabled = paused; oneEl.disabled = paused; twoEl.disabled = paused;
+const paused = isPaused();
+ss.textContent = paused ? '⏸ 離脱中' : '計測中';
+st.textContent = fmtTime(session.startTime);
+pauseBadge.style.display = paused ? 'inline-block' : 'none';
+btnPause.disabled = false;
+btnPause.textContent = paused ? '▶ パーティー復帰' : '⏸ パーティー離脱';
+btnPause.className = paused ? 'resume' : 'pause';
+missEl.disabled = paused; oneEl.disabled = paused; twoEl.disabled = paused;
 
-  const now=Date.now();
-  const activeMs = activeDurationMs(session.startTime, now);
-  const activeH = activeMs/3600000;
-  const pausedMs = getPausedTotalMs(now);
+const now=Date.now();
+const activeMs = activeDurationMs(session.startTime, now);
+const activeH = activeMs/3600000;
+const pausedMs = getPausedTotalMs(now);
 
-  const rawExpected = calcSessionExpected(now);
-  const totalLoss = calcSessionStockLossTotal(now);
-  const effectiveExpected = chk('stock-correction') ? Math.max(0, rawExpected - totalLoss) : rawExpected;
+const rawExpected = calcSessionExpected(now);
+const totalLoss = calcSessionStockLossTotal(now);
+const effectiveExpected = chk('stock-correction') ? Math.max(0, rawExpected - totalLoss) : rawExpected;
 
-  const miss = session.events.filter(e=>e.type==='miss').length;
-  const one  = session.events.filter(e=>e.type==='one').length;
-  const two  = session.events.filter(e=>e.type==='two').length;
-  const procs= one+two*2;
-  const diff = procs - effectiveExpected;
+const miss = session.events.filter(e=>e.type==='miss').length;
+const one  = session.events.filter(e=>e.type==='one').length;
+const two  = session.events.filter(e=>e.type==='two').length;
+const procs= one+two*2;
+const diff = procs - effectiveExpected;
 
-  document.getElementById('elapsed-time').textContent = activeH.toFixed(1)+'h';
-  document.getElementById('expected-count').textContent = effectiveExpected.toFixed(2);
-  document.getElementById('stock-loss').textContent = totalLoss.toFixed(2);
-  document.getElementById('pause-time').textContent = (pausedMs/3600000).toFixed(1)+'h';
-  document.getElementById('miss-count').textContent = miss;
-  document.getElementById('one-count').textContent = one;
-  document.getElementById('two-count').textContent = two;
-  document.getElementById('total-procs').textContent = procs;
-  document.getElementById('btn-miss').textContent = miss;
-  document.getElementById('btn-one').textContent = one;
-  document.getElementById('btn-two').textContent = two;
+document.getElementById('elapsed-time').textContent = activeH.toFixed(1)+'h';
+document.getElementById('expected-count').textContent = effectiveExpected.toFixed(2);
+document.getElementById('stock-loss').textContent = totalLoss.toFixed(2);
+document.getElementById('pause-time').textContent = (pausedMs/3600000).toFixed(1)+'h';
+document.getElementById('miss-count').textContent = miss;
+document.getElementById('one-count').textContent = one;
+document.getElementById('two-count').textContent = two;
+document.getElementById('total-procs').textContent = procs;
+document.getElementById('btn-miss').textContent = miss;
+document.getElementById('btn-one').textContent = one;
+document.getElementById('btn-two').textContent = two;
 
-  const de = document.getElementById('diff-count');
+const de = document.getElementById('diff-count');
 
-  if(diff>=0){ de.textContent='+'+diff.toFixed(2); de.className='stat-val plus'; }
-  else { de.textContent=diff.toFixed(2); de.className='stat-val minus'; }
+if(diff>=0){ de.textContent='+'+diff.toFixed(2); de.className='stat-val plus'; }
+else { de.textContent=diff.toFixed(2); de.className='stat-val minus'; }
 
-  renderPauseLog();
-  updateEnergyDisplay();
-  updateCeilingInfo();
+renderPauseLog();
+updateEnergyDisplay();
+updateCeilingInfo();
 }
 
 function getLiveEnergy(){
-  if(!energyState.lastUpdate) return energyState.baseVal;
-  const el = (Date.now()-energyState.lastUpdate)/60000;
-  return Math.max(0, energyState.baseVal - el/10);
+if(!energyState.lastUpdate) return energyState.baseVal;
+const elapsed=Math.max(0,Date.now()-energyState.lastUpdate);
+return Math.max(0, energyState.baseVal - Math.floor(elapsed/600000));
 }
 function setManualEnergy(){
-  const v = parseFloat(val('manual-energy'));
-  if(isNaN(v)) return;
-  energyState.baseVal = Math.min(150, Math.max(0,v));
-  energyState.lastUpdate = isPaused() ? null : Date.now();
-  saveEnergy();
-  addLog(`げんき度を ${Math.floor(energyState.baseVal)}% に手動設定`);
-  updateEnergyDisplay();
+const v = parseFloat(val('manual-energy'));
+if(isNaN(v)) return;
+energyState.baseVal = Math.min(150, Math.max(0,v));
+energyState.lastUpdate = isPaused() ? null : Date.now();
+saveEnergy();
+addLog(`げんき度を ${Math.floor(energyState.baseVal)}% に手動設定`);
+updateEnergyDisplay();
 }
 // メインの性格補正を取得
 function getMainEnergyBonus(){
-  const natOpt = document.getElementById('nature').options[document.getElementById('nature').selectedIndex];
-  return parseFloat(natOpt.dataset.energy);
+const natOpt = document.getElementById('nature').options[document.getElementById('nature').selectedIndex];
+return parseFloat(natOpt.dataset.energy);
 }
 function getHealAmount(){
-  const lv=parseInt(val('skill-lv'));
-  let heal = HEAL_TABLE[lv]||5;
-  heal = Math.floor(heal * getMainEnergyBonus());
-  return heal;
+const lv=parseInt(val('skill-lv'));
+let heal = HEAL_TABLE[lv]||5;
+heal = Math.floor(heal * getMainEnergyBonus());
+return heal;
 }
 // V20: サブ回復（オール）
 function subHeal(){
-  const lv = parseInt(val('sub-heal-lv'));
-  let base = HEAL_TABLE[lv]||5;
-  const heal = Math.floor(base * getMainEnergyBonus());
-  const before = getLiveEnergy();
-  energyState.baseVal = Math.min(150, before + heal);
-  energyState.lastUpdate = isPaused() ? null : Date.now();
-  saveEnergy();
-  addLog(`💚 サブ回復 Lv${lv}(基本${base}) → +${heal} (げんき ${Math.floor(before)}% → ${Math.floor(getLiveEnergy())}%)`);
-  updateEnergyDisplay();
+const lv = parseInt(val('sub-heal-lv'));
+let base = HEAL_TABLE[lv]||5;
+const heal = Math.floor(base * getMainEnergyBonus());
+const before = getLiveEnergy();
+energyState.baseVal = Math.min(150, before + heal);
+energyState.lastUpdate = isPaused() ? null : Date.now();
+saveEnergy();
+addLog(`💚 サブ回復 Lv${lv}(基本${base}) → +${heal} (げんき ${Math.floor(before)}% → ${Math.floor(getLiveEnergy())}%)`);
+updateEnergyDisplay();
 }
 // V20: 料理回復（現在の元気度に応じて）
 function foodHealAmount(genki){
-  if(genki >= 81) return 1;
-  else if(genki >= 71) return 2;
-  else if(genki >= 61) return 3;
-  else if(genki >= 51) return 4;
-  else if(genki >= 41) return 5;
-  else if(genki >= 31) return 6;
-  else if(genki >= 21) return 7;
-  else if(genki >= 11) return 8;
-  else return 9;
+if(genki >= 81) return 1;
+else if(genki >= 71) return 2;
+else if(genki >= 61) return 3;
+else if(genki >= 51) return 4;
+else if(genki >= 41) return 5;
+else if(genki >= 31) return 6;
+else if(genki >= 21) return 7;
+else if(genki >= 11) return 8;
+else return 9;
 }
 function foodHeal(){
-  const before = getLiveEnergy();
-  const heal = foodHealAmount(before);
-  energyState.baseVal = Math.min(150, before + heal);
-  energyState.lastUpdate = isPaused() ? null : Date.now();
-  saveEnergy();
-  addLog("🍳 料理回復 +" + heal + " (げんき " + Math.floor(before) + "% → " + Math.floor(getLiveEnergy()) + "%)");
-  updateEnergyDisplay();
+const before = getLiveEnergy();
+const heal = foodHealAmount(before);
+energyState.baseVal = Math.min(150, before + heal);
+energyState.lastUpdate = isPaused() ? null : Date.now();
+saveEnergy();
+addLog("🍳 料理回復 +" + heal + " (げんき " + Math.floor(before) + "% → " + Math.floor(getLiveEnergy()) + "%)");
+updateEnergyDisplay();
 }
 function updateEnergyDisplay(){
-  const live = getLiveEnergy();
-  document.getElementById('cur-energy').textContent = Math.floor(live)+'%';
-  const p = document.getElementById('predict80');
-  if(isPaused()){ p.textContent='離脱中(停止)'; p.style.color='#276749'; return; }
-  if(live<=80){ p.textContent='すでに80%未満'; p.style.color='#e53e3e'; }
-  else{
-    const m = (live-80)*10;
-    const t = new Date(Date.now()+m*60000);
-    p.textContent = fmtTime(t); p.style.color='#2d3748';
-  }
+const live = getLiveEnergy();
+document.getElementById('cur-energy').textContent = Math.floor(live)+'%';
+const p = document.getElementById('predict80');
+if(isPaused()){ p.textContent='離脱中(停止)'; p.style.color='#276749'; return; }
+if(live<=80){ p.textContent='すでに80%未満'; p.style.color='#e53e3e'; }
+else{
+const steps=Math.max(0,Math.ceil(live-80));
+const elapsed=energyState.lastUpdate?Math.max(0,Date.now()-energyState.lastUpdate):0;
+const t = new Date(Date.now()+Math.max(0,steps*600000-(elapsed%600000)));
+p.textContent = fmtTime(t); p.style.color='#2d3748';
+}
 }
 
 function addLog(text){
-  const ul=document.getElementById('log-list');
-  const li=document.createElement('li'); li.textContent=text;
-  ul.insertBefore(li, ul.firstChild);
+const ul=document.getElementById('log-list');
+const li=document.createElement('li'); li.textContent=text;
+ul.insertBefore(li, ul.firstChild);
 }
 function renderTodayLog(){
-  const ul=document.getElementById('log-list'); ul.innerHTML='';
-  if(!session) return;
-  const items = [`▶ 開始 ${fmtTime(session.startTime)} (${POKEMON[session.pokemon].name})`];
-  const merged = [
-    ...session.events.map(e=>({time:e.time, text:`${fmtTime(e.time)} ${e.type==='miss'?'不発':(e.type==='one'?'1回発動':'2回発動')}`})),
-    ...((session.configChanges||[]).slice(1).map((c,i)=>{
-      const prev = session.configChanges[i];
-      return {time:c.time, text:`⚙ ${fmtTime(c.time)} 環境変更: ${describeConfigDiff(prev,c)}`};
-    })),
-    ...((session.pauseIntervals||[]).flatMap(p=>{
-      const arr = [{time:p.start, text:`⏸ ${fmtTime(p.start)} パーティー離脱`}];
-      if(p.end !== null) arr.push({time:p.end, text:`▶ ${fmtTime(p.end)} パーティー復帰`});
-      return arr;
-    })),
-  ].sort((a,b)=>a.time-b.time);
-  merged.forEach(m=>items.push(m.text));
-  items.reverse().forEach(t=>{ const li=document.createElement('li'); li.textContent=t; ul.appendChild(li); });
+const ul=document.getElementById('log-list'); ul.innerHTML='';
+if(!session) return;
+const items = [`▶ 開始 ${fmtTime(session.startTime)} (${POKEMON[session.pokemon].name})`];
+const merged = [
+...session.events.map(e=>({time:e.time, text:`${fmtTime(e.time)} ${e.type==='miss'?'不発':(e.type==='one'?'1回発動':'2回発動')}`})),
+...((session.configChanges||[]).slice(1).map((c,i)=>{
+const prev = session.configChanges[i];
+return {time:c.time, text:`⚙ ${fmtTime(c.time)} 環境変更: ${describeConfigDiff(prev,c)}`};
+})),
+...((session.pauseIntervals||[]).flatMap(p=>{
+const arr = [{time:p.start, text:`⏸ ${fmtTime(p.start)} パーティー離脱`}];
+if(p.end !== null) arr.push({time:p.end, text:`▶ ${fmtTime(p.end)} パーティー復帰`});
+return arr;
+})),
+].sort((a,b)=>a.time-b.time);
+merged.forEach(m=>items.push(m.text));
+items.reverse().forEach(t=>{ const li=document.createElement('li'); li.textContent=t; ul.appendChild(li); });
 }
 
 function renderMonthly(){
-  const container=document.getElementById('monthly-container');
-  container.innerHTML='';
-  if(!dailyLogs.length){ container.innerHTML='<p style="font-size:.8rem;color:#718096;">まだログはありません。</p>'; return; }
+const container=document.getElementById('monthly-container');
+container.innerHTML='';
+if(!dailyLogs.length){ container.innerHTML='<p style="font-size:.8rem;color:#718096;">まだログはありません。</p>'; return; }
 
-  const monthGroups = {};
-  dailyLogs.forEach(log=>{
-    const mk = monthKey(log.startTime);
-    if(!monthGroups[mk]) monthGroups[mk] = {monthDate: new Date(log.startTime), entries:[]};
-    monthGroups[mk].entries.push(log);
-  });
+const monthGroups = {};
+dailyLogs.forEach(log=>{
+const mk = monthKey(log.startTime);
+if(!monthGroups[mk]) monthGroups[mk] = {monthDate: new Date(log.startTime), entries:[]};
+monthGroups[mk].entries.push(log);
+});
 
-  const currentMonth = monthKey(Date.now());
-  const sortedKeys = Object.keys(monthGroups).sort().reverse();
+const currentMonth = monthKey(Date.now());
+const sortedKeys = Object.keys(monthGroups).sort().reverse();
 
-  sortedKeys.forEach(mk => {
-    const mg = monthGroups[mk];
-    const details = document.createElement('details');
-    details.className = 'month-block';
-    if(mk === currentMonth) details.open = true;
+sortedKeys.forEach(mk => {
+const mg = monthGroups[mk];
+const details = document.createElement('details');
+details.className = 'month-block';
+if(mk === currentMonth) details.open = true;
 
-    let mTotalProcs=0, mTotalExp=0, mTotalHours=0, mTotalLoss=0, mTotalPause=0;
-    mg.entries.forEach(e=>{
-      mTotalProcs+=e.procs; mTotalExp+=e.expected; mTotalHours+=(e.activeH||e.elapsedH);
-      mTotalLoss+=(e.stockLoss||0); mTotalPause+=(e.pausedH||0);
-    });
-    const mDiff = (mTotalProcs-mTotalExp).toFixed(2);
-    const summary = document.createElement('summary');
-    summary.innerHTML = `${monthJPHeader(mg.monthDate)} <span style="font-weight:normal;font-size:.75rem;color:#718096;">(${mg.entries.length}日 / 実${mTotalProcs} / 期待${mTotalExp.toFixed(1)} / ${mDiff>=0?'+':''}${mDiff})</span>`;
-    details.appendChild(summary);
+let mTotalProcs=0, mTotalExp=0, mTotalHours=0, mTotalLoss=0, mTotalPause=0;
+mg.entries.forEach(e=>{
+mTotalProcs+=e.procs; mTotalExp+=e.expected; mTotalHours+=(e.activeH||e.elapsedH);
+mTotalLoss+=(e.stockLoss||0); mTotalPause+=(e.pausedH||0);
+});
+const mDiff = (mTotalProcs-mTotalExp).toFixed(2);
+const summary = document.createElement('summary');
+summary.innerHTML = `${monthJPHeader(mg.monthDate)} <span style="font-weight:normal;font-size:.75rem;color:#718096;">(${mg.entries.length}日 / 実${mTotalProcs} / 期待${mTotalExp.toFixed(1)} / ${mDiff>=0?'+':''}${mDiff})</span>`;
+details.appendChild(summary);
 
-    const weekGroups = {};
-    mg.entries.forEach(log=>{
-      const ws = weekStartMonday(log.startTime);
-      const key = fmtDate(ws);
-      if(!weekGroups[key]) weekGroups[key] = {weekStart:ws, entries:[]};
-      weekGroups[key].entries.push(log);
-    });
+const weekGroups = {};
+mg.entries.forEach(log=>{
+const ws = weekStartMonday(log.startTime);
+const key = fmtDate(ws);
+if(!weekGroups[key]) weekGroups[key] = {weekStart:ws, entries:[]};
+weekGroups[key].entries.push(log);
+});
 
-    Object.keys(weekGroups).sort().reverse().forEach(wk=>{
-      const wg = weekGroups[wk];
-      const wdiv = document.createElement('div');
-      wdiv.className = 'weekly-block';
-      let wProcs=0, wExp=0, wHours=0, wLoss=0, wPause=0;
-      const lines = wg.entries.sort((a,b)=>a.startTime-b.startTime).map(e=>{
-        wProcs+=e.procs; wExp+=e.expected; wHours+=(e.activeH||e.elapsedH); wLoss+=(e.stockLoss||0); wPause+=(e.pausedH||0);
-        const arrow = e.diff>=0?`⬆+${e.diff}`:`⬇${e.diff}`;
-        const pauseLabel = e.pausedH>0 ? ` 離脱${e.pausedH}h` : '';
-        return `${todayJPHeader(e.startTime)}(${e.pokemon}) 稼働${(e.activeH||e.elapsedH)}h${pauseLabel} 実${e.procs} 期${e.expected} ロス${e.stockLoss||0} ${arrow}`;
-      });
-      const weekDiff = (wProcs-wExp).toFixed(2);
-      wdiv.innerHTML = `<h4>${todayJPHeader(wg.weekStart)}週</h4>`+
-        lines.map(l=>`<div>・${l}</div>`).join('')+
-        `<div style="margin-top:4px;font-weight:bold;">週合計: 稼働${wHours.toFixed(1)}h / 実${wProcs} / 期待${wExp.toFixed(2)} / ロス${wLoss.toFixed(2)} / ${weekDiff>=0?'+':''}${weekDiff}</div>`;
-      details.appendChild(wdiv);
-    });
+Object.keys(weekGroups).sort().reverse().forEach(wk=>{
+const wg = weekGroups[wk];
+const wdiv = document.createElement('div');
+wdiv.className = 'weekly-block';
+let wProcs=0, wExp=0, wHours=0, wLoss=0, wPause=0;
+const lines = wg.entries.sort((a,b)=>a.startTime-b.startTime).map(e=>{
+wProcs+=e.procs; wExp+=e.expected; wHours+=(e.activeH||e.elapsedH); wLoss+=(e.stockLoss||0); wPause+=(e.pausedH||0);
+const arrow = e.diff>=0?`⬆+${e.diff}`:`⬇${e.diff}`;
+const pauseLabel = e.pausedH>0 ? ` 離脱${e.pausedH}h` : '';
+return `${todayJPHeader(e.startTime)}(${e.pokemon}) 稼働${(e.activeH||e.elapsedH)}h${pauseLabel} 実${e.procs} 期${e.expected} ロス${e.stockLoss||0} ${arrow}`;
+});
+const weekDiff = (wProcs-wExp).toFixed(2);
+wdiv.innerHTML = `<h4>${todayJPHeader(wg.weekStart)}週</h4>`+
+lines.map(l=>`<div>・${l}</div>`).join('')+
+`<div style="margin-top:4px;font-weight:bold;">週合計: 稼働${wHours.toFixed(1)}h / 実${wProcs} / 期待${wExp.toFixed(2)} / ロス${wLoss.toFixed(2)} / ${weekDiff>=0?'+':''}${weekDiff}</div>`;
+details.appendChild(wdiv);
+});
 
-    container.appendChild(details);
-  });
+container.appendChild(details);
+});
 }
 
 function buildPayload(){
-  return { version:20, exportedAt: new Date().toISOString(),
-    dailyLogs, session,
-    config: JSON.parse(localStorage.getItem(K_CFG)||'{}') };
+return { version:21, exportedAt: new Date().toISOString(),
+dailyLogs, session,
+config: JSON.parse(localStorage.getItem(K_CFG)||'{}'), ceilingState };
 }
 function exportText(){
-  document.getElementById('import-area').value = JSON.stringify(buildPayload(),null,2);
-  alert('テキスト欄に書き出しました。');
+document.getElementById('import-area').value = JSON.stringify(buildPayload(),null,2);
+alert('テキスト欄に書き出しました。');
 }
 function importText(){
-  const raw = document.getElementById('import-area').value.trim();
-  if(!raw){ alert('テキストがありません'); return; }
-  applyPayload(raw);
+const raw = document.getElementById('import-area').value.trim();
+if(!raw){ alert('テキストがありません'); return; }
+applyPayload(raw);
 }
 function exportFile(){
-  const data = JSON.stringify(buildPayload(),null,2);
-  const blob = new Blob([data], {type:'application/json'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  const ts = new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);
-  a.href = url; a.download = `pokesuri-backup-${ts}.json`;
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+const data = JSON.stringify(buildPayload(),null,2);
+const blob = new Blob([data], {type:'application/json'});
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+const ts = new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);
+a.href = url; a.download = `pokesuri-backup-${ts}.json`;
+document.body.appendChild(a); a.click(); document.body.removeChild(a);
+URL.revokeObjectURL(url);
 }
 function importFile(ev){
-  const f = ev.target.files[0]; if(!f) return;
-  const reader = new FileReader();
-  reader.onload = e => applyPayload(e.target.result);
-  reader.readAsText(f);
+const f = ev.target.files[0]; if(!f) return;
+const reader = new FileReader();
+reader.onload = e => applyPayload(e.target.result);
+reader.readAsText(f);
 }
 function applyPayload(raw){
-  try{
-    const obj = JSON.parse(raw);
-    if(!obj.dailyLogs){ alert('形式が違います'); return; }
-    if(!confirm('現在のログを上書きして復元しますか？')) return;
-    dailyLogs = obj.dailyLogs;
-    saveLogs();
-    if(obj.session){ session = obj.session; migrateSession(); saveSession(); }
-    if(obj.config){ localStorage.setItem(K_CFG, JSON.stringify(obj.config)); loadConfig(); onPokemonChange(true); updateCalculations(); }
-    renderAll();
-    alert('復元しました');
-  }catch(e){ alert('JSONの解析に失敗しました: '+e.message); }
+try{
+const obj = JSON.parse(raw);
+if(!obj.dailyLogs){ alert('形式が違います'); return; }
+if(!confirm('現在のログを上書きして復元しますか？')) return;
+dailyLogs = obj.dailyLogs;
+saveLogs();
+if(obj.session){ session = obj.session; migrateSession(); saveSession(); }
+if(obj.ceilingState){ ceilingState=obj.ceilingState; saveCeiling(); }
+if(obj.config){ localStorage.setItem(K_CFG, JSON.stringify(obj.config)); loadConfig(); onPokemonChange(true); updateCalculations(); }
+renderAll();
+alert('復元しました');
+}catch(e){ alert('JSONの解析に失敗しました: '+e.message); }
 }
 function clearAllData(){
-  if(!confirm('全データを削除しますか？')) return;
-  if(!confirm('本当によろしいですか？取り消せません。')) return;
-  [K_CFG,K_SESS,K_LOGS,K_ENERGY].forEach(k=>localStorage.removeItem(k));
-  location.reload();
+if(!confirm('全データを削除しますか？')) return;
+if(!confirm('本当によろしいですか？取り消せません。')) return;
+[K_CFG,K_SESS,K_LOGS,K_ENERGY,K_CEILING].forEach(k=>localStorage.removeItem(k));
+location.reload();
 }
 
 function startTimerLoop(){
-  if(timerInterval) clearInterval(timerInterval);
-  timerInterval = setInterval(()=>{ updateSessionDashboard(); }, 5000);
+if(timerInterval) clearInterval(timerInterval);
+timerInterval = setInterval(()=>{ updateSessionDashboard(); }, 5000);
 }
 
 function renderAll(){
-  renderTodayLog();
-  renderMonthly();
-  renderConfigLog();
-  renderPauseLog();
-  updateSessionDashboard();
+renderTodayLog();
+renderMonthly();
+renderConfigLog();
+renderPauseLog();
+updateSessionDashboard();
 }
 
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js');
-  });
+window.addEventListener('load', () => {
+navigator.serviceWorker.register('./sw.js');
+});
 }
 </script>
 </body>
